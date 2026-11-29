@@ -1,0 +1,440 @@
+@using TaskManagementSystem.Web.Models
+@model DashboardViewModel
+@{
+    ViewData["Title"] = Model.PageTitle;
+
+    static string PriorityBadgeClass(string priority) => priority switch
+    {
+        "Critical" => "border-crimson-border bg-crimson-bg text-crimson-text",
+        "High" => "border-amber-border bg-amber-bg text-amber-text",
+        "Medium" => "border-brand-soft-border bg-brand-soft-bg text-brand-soft-text",
+        _ => "border-neutral-border bg-neutral-bg text-neutral-text"
+    };
+
+    static string StatusBadgeClass(string status) => status switch
+    {
+        "Done" => "border-emerald-border bg-emerald-bg text-emerald-text",
+        "In Progress" => "border-brand-soft-border bg-brand-soft-bg text-brand-soft-text",
+        _ => "border-neutral-border bg-neutral-bg text-neutral-text"
+    };
+
+    var filterGridClasses = Model.IsAdmin
+        ? "grid grid-cols-1 gap-2.5 border-b border-border-default bg-surface px-4 py-3.5 min-[360px]:grid-cols-2 md:grid-cols-[repeat(3,minmax(0,1fr))_auto] md:items-center xl:grid-cols-[minmax(0,1.8fr)_repeat(3,minmax(0,1fr))_auto]"
+        : "grid grid-cols-1 gap-2.5 border-b border-border-default bg-surface px-4 py-3.5 min-[360px]:grid-cols-2 md:grid-cols-[repeat(2,minmax(0,1fr))_auto] md:items-center xl:grid-cols-[minmax(0,1.8fr)_repeat(2,minmax(0,1fr))_auto]";
+}
+
+<!-- Workspace Scope & Timestamp Row -->
+<div class="flex flex-wrap items-center justify-between gap-2">
+    <span class="text-[13px] font-medium text-text-secondary">@Model.WorkspaceScopeText</span>
+    <span class="text-xs font-semibold tabular-nums text-text-muted">@Model.UpdatedTimestamp</span>
+</div>
+
+<!-- Asymmetric Operational Pulse + Compact KPI Strip -->
+<partial name="_KpiStrip" model="Model.Kpi" />
+
+<!-- Task Directory Panel -->
+<section class="min-w-0 overflow-hidden rounded-lg border border-border-default bg-surface shadow-card"
+         aria-label="Task list">
+    <!-- Server-Backed Filter Toolbar -->
+    <form id="filter-form"
+          method="get"
+          asp-controller="Dashboard"
+          asp-action="Index"
+          class="@filterGridClasses">
+
+        <div class="relative col-span-full min-w-0 xl:col-span-1">
+            <label for="search-tasks" class="sr-only">Search tasks by title or ID</label>
+            <svg class="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-text-muted"
+                 width="16"
+                 height="16"
+                 viewBox="0 0 24 24"
+                 fill="none"
+                 stroke="currentColor"
+                 stroke-width="2"
+                 stroke-linecap="round"
+                 stroke-linejoin="round"
+                 aria-hidden="true">
+                <circle cx="11" cy="11" r="8" />
+                <line x1="21" y1="21" x2="16.65" y2="16.65" />
+            </svg>
+            <input id="search-tasks"
+                   name="search"
+                   type="search"
+                   value="@Model.Filter.Search"
+                   placeholder="Search tasks by title or ID..."
+                   autocomplete="off"
+                   class="h-11 w-full min-w-0 rounded-md border border-border-input bg-surface pr-3 pl-[38px] text-sm text-text-primary placeholder:text-text-muted transition-colors hover:border-text-secondary focus:border-brand" />
+        </div>
+
+        <div class="min-w-0">
+            <label for="filter-status" class="sr-only">Filter by status</label>
+            <select id="filter-status"
+                    name="status"
+                    data-auto-submit="true"
+                    class="h-11 w-full min-w-0 rounded-md border border-border-input bg-surface px-3 text-sm text-text-primary transition-colors hover:border-text-secondary focus:border-brand">
+                <option value="all" selected="@(Model.Filter.Status == "all")">All Statuses</option>
+                <option value="To Do" selected="@(Model.Filter.Status == "To Do")">To Do</option>
+                <option value="In Progress" selected="@(Model.Filter.Status == "In Progress")">In Progress</option>
+                <option value="Done" selected="@(Model.Filter.Status == "Done")">Done</option>
+            </select>
+        </div>
+
+        <div class="min-w-0">
+            <label for="filter-priority" class="sr-only">Filter by priority</label>
+            <select id="filter-priority"
+                    name="priority"
+                    data-auto-submit="true"
+                    class="h-11 w-full min-w-0 rounded-md border border-border-input bg-surface px-3 text-sm text-text-primary transition-colors hover:border-text-secondary focus:border-brand">
+                <option value="all" selected="@(Model.Filter.Priority == "all")">All Priorities</option>
+                <option value="Critical" selected="@(Model.Filter.Priority == "Critical")">Critical</option>
+                <option value="High" selected="@(Model.Filter.Priority == "High")">High</option>
+                <option value="Medium" selected="@(Model.Filter.Priority == "Medium")">Medium</option>
+                <option value="Low" selected="@(Model.Filter.Priority == "Low")">Low</option>
+            </select>
+        </div>
+
+        @if (Model.IsAdmin)
+        {
+            <div class="min-w-0">
+                <label for="filter-assignee" class="sr-only">Filter by assignee</label>
+                <select id="filter-assignee"
+                        name="assignee"
+                        data-auto-submit="true"
+                        class="h-11 w-full min-w-0 rounded-md border border-border-input bg-surface px-3 text-sm text-text-primary transition-colors hover:border-text-secondary focus:border-brand">
+                    <option value="all" selected="@(Model.Filter.Assignee == "all")">All Assignees</option>
+                    @foreach (var assignee in Model.AvailableAssignees)
+                    {
+                        <option value="@assignee.Id" selected="@(Model.Filter.Assignee == assignee.Id)">@assignee.FullName</option>
+                    }
+                </select>
+            </div>
+        }
+
+        <div class="flex items-center">
+            <a id="reset-filters-btn"
+               asp-controller="Dashboard"
+               asp-action="Index"
+               class="inline-flex min-h-11 w-full items-center justify-center rounded-md border border-border-strong bg-surface px-3.5 text-[13.5px] font-semibold whitespace-nowrap text-text-primary no-underline transition-colors hover:border-border-input hover:bg-subtle active:bg-muted md:w-auto">
+                Reset
+            </a>
+        </div>
+    </form>
+
+    <!-- Queue Subheader -->
+    <div class="flex flex-wrap items-center justify-between gap-2 border-b border-border-default bg-subtle px-4 py-2.5">
+        <h2 class="text-[13px] font-semibold text-text-primary">Active Task Queue</h2>
+        <span id="task-result-count" class="text-xs font-semibold tabular-nums text-text-secondary">@Model.ResultSummaryText</span>
+    </div>
+
+    @if (Model.ViewState == "loading")
+    {
+        <!-- STATE: Loading Skeleton -->
+        <div id="view-loading" role="status" aria-busy="true" aria-label="Loading tasks">
+            @for (var i = 0; i < 4; i++)
+            {
+                var titleWidthClass = i switch
+                {
+                    0 => "w-[68%]",
+                    1 => "w-[74%]",
+                    2 => "w-[60%]",
+                    _ => "w-[65%]"
+                };
+                var metaWidthClass = i switch
+                {
+                    0 => "w-[42%]",
+                    1 => "w-[38%]",
+                    2 => "w-[48%]",
+                    _ => "w-[40%]"
+                };
+                <div class="flex flex-col gap-2.5 border-b border-border-default p-4 last:border-b-0">
+                    <div class="flex items-center justify-between gap-3">
+                        <div class="tf-skel h-[22px] w-[72px]"></div>
+                        <div class="tf-skel h-[22px] w-[88px]"></div>
+                    </div>
+                    <div class="tf-skel h-[18px] @titleWidthClass"></div>
+                    <div class="tf-skel h-3.5 @metaWidthClass"></div>
+                </div>
+            }
+        </div>
+    }
+    else if (Model.ViewState == "error")
+    {
+        <!-- STATE: Server Error / Retry -->
+        <div id="view-error" class="p-4">
+            <div class="flex flex-col gap-3 rounded-lg border border-crimson-border border-l-4 border-l-crimson-solid bg-crimson-bg p-5 text-left text-crimson-text"
+                 role="alert">
+                <div class="flex items-start gap-2.5">
+                    <svg class="mt-0.5 shrink-0"
+                         width="22"
+                         height="22"
+                         viewBox="0 0 24 24"
+                         fill="none"
+                         stroke="currentColor"
+                         stroke-width="2"
+                         stroke-linecap="round"
+                         stroke-linejoin="round"
+                         aria-hidden="true">
+                        <circle cx="12" cy="12" r="10" />
+                        <line x1="12" y1="8" x2="12" y2="12" />
+                        <line x1="12" y1="16" x2="12.01" y2="16" />
+                    </svg>
+                    <div>
+                        <h3 class="text-[15px] font-bold text-crimson-text">Unable to load tasks right now</h3>
+                        <p class="mt-0.5 text-[13.5px] text-crimson-text">
+                            The task service returned an unexpected server error while fetching your workspace queue. No task data was lost.
+                        </p>
+                        <span class="mt-1.5 inline-block rounded-sm border border-crimson-border bg-surface px-2 py-0.5 font-mono text-xs font-semibold text-crimson-text">
+                            ERR-DASH-503 · SQL Timeout
+                        </span>
+                    </div>
+                </div>
+                <div class="flex flex-wrap gap-2.5">
+                    <a id="retry-load-btn"
+                       asp-controller="Dashboard"
+                       asp-action="Index"
+                       class="inline-flex min-h-11 items-center justify-center rounded-md border border-transparent bg-crimson-solid px-3.5 text-[13.5px] font-semibold whitespace-nowrap text-surface no-underline transition-colors hover:bg-crimson-hover">
+                        Retry Loading Tasks
+                    </a>
+                </div>
+            </div>
+        </div>
+    }
+    else if (Model.ViewState == "empty" || Model.Tasks.Count == 0)
+    {
+        <!-- STATE: Empty Queue / Zero Filter Match -->
+        <div id="view-empty" class="flex flex-col items-center gap-3.5 px-5 py-10 text-center">
+            <!-- Bespoke Geometric Architectural Clipboard SVG (Zero Hex Colors) -->
+            <svg width="96" height="76" viewBox="0 0 96 76" fill="none" aria-hidden="true" focusable="false">
+                <rect x="18" y="10" width="60" height="58" rx="10" class="fill-subtle stroke-border-strong" stroke-width="1.5" />
+                <rect x="34" y="4" width="28" height="12" rx="4" class="fill-surface stroke-brand" stroke-width="1.6" />
+                <circle cx="48" cy="10" r="2" class="fill-brand" />
+                <rect x="28" y="26" width="12" height="12" rx="3" class="fill-emerald-bg stroke-emerald-solid" stroke-width="1.5" />
+                <path d="M31.5 32L33.5 34L37 30" class="stroke-emerald-solid" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+                <line x1="46" y1="30" x2="66" y2="30" class="stroke-text-secondary" stroke-width="2" stroke-linecap="round" />
+                <line x1="46" y1="36" x2="60" y2="36" class="stroke-border-input" stroke-width="1.8" stroke-linecap="round" />
+                <rect x="28" y="46" width="12" height="12" rx="3" class="fill-surface stroke-border-strong" stroke-width="1.5" />
+                <line x1="46" y1="50" x2="64" y2="50" class="stroke-border-input" stroke-width="2" stroke-linecap="round" />
+                <line x1="46" y1="56" x2="56" y2="56" class="stroke-border-strong" stroke-width="1.8" stroke-linecap="round" />
+            </svg>
+            @if (Model.Filter.HasActiveFilters)
+            {
+                <h3 class="font-display text-lg font-bold tracking-[-0.02em] text-text-primary">No tasks match your current filters</h3>
+                <p class="max-w-[440px] text-sm text-text-secondary">
+                    Try broadening your search terms or clearing the active status, priority, or assignee filters.
+                </p>
+                <div class="mt-1 flex flex-wrap justify-center gap-2.5">
+                    <a asp-controller="Dashboard"
+                       asp-action="Index"
+                       class="inline-flex min-h-11 items-center justify-center rounded-md border border-border-strong bg-surface px-4 text-[13.5px] font-semibold whitespace-nowrap text-text-primary no-underline transition-colors hover:border-border-input hover:bg-subtle">
+                        Reset Filters
+                    </a>
+                </div>
+            }
+            else
+            {
+                <h3 class="font-display text-lg font-bold tracking-[-0.02em] text-text-primary">No tasks found</h3>
+                <p class="max-w-[440px] text-sm text-text-secondary">
+                    This workspace does not have any tasks yet. Create your first task to start tracking priorities and deadlines.
+                </p>
+                <div class="mt-1 flex flex-wrap justify-center gap-2.5">
+                    <a asp-controller="Tasks"
+                       asp-action="Create"
+                       class="inline-flex min-h-11 items-center justify-center rounded-md border border-transparent bg-brand px-4 text-[13.5px] font-semibold whitespace-nowrap text-surface no-underline transition-colors hover:bg-brand-hover active:bg-brand-active">
+                        + Create First Task
+                    </a>
+                </div>
+            }
+        </div>
+    }
+    else
+    {
+        <!-- STATE: Populated Default View -->
+        <div id="view-default">
+            <!-- Mobile & Tablet Stacked Task Cards (< 1024px) -->
+            <div id="mobile-task-list" class="flex flex-col lg:hidden" role="region" aria-label="Task cards">
+                @foreach (var task in Model.Tasks)
+                {
+                    var cardClasses = task.IsOverdue
+                        ? "flex min-w-0 flex-col gap-2.5 border-b border-border-default border-l-[3px] border-l-crimson-solid bg-crimson-row py-4 pr-4 pl-[13px] last:border-b-0 md:pr-5 md:pl-[17px]"
+                        : "flex min-w-0 flex-col gap-2.5 border-b border-border-default border-l-[3px] border-l-transparent bg-surface py-4 pr-4 pl-[13px] last:border-b-0 md:pr-5 md:pl-[17px]";
+                    var deadlineClass = task.IsOverdue ? "text-crimson-text" : "text-text-secondary";
+
+                    <article class="@cardClasses" data-task-code="@task.Code">
+                        <div class="flex flex-wrap items-center gap-1.5">
+                            <span class="inline-flex items-center rounded-sm border border-border-default bg-subtle px-2 py-0.5 font-mono text-xs font-semibold tracking-[0.01em] tabular-nums whitespace-nowrap text-text-secondary">@task.Code</span>
+                            <span class="inline-flex items-center gap-1 rounded-full border px-[9px] py-[3px] text-xs font-semibold leading-[1.3] whitespace-nowrap @PriorityBadgeClass(task.Priority)">@task.Priority</span>
+                            <span class="inline-flex items-center gap-1 rounded-full border px-[9px] py-[3px] text-xs font-semibold leading-[1.3] whitespace-nowrap @StatusBadgeClass(task.Status)">@task.Status</span>
+                            @if (task.IsOverdue && task.OverdueLabel is not null)
+                            {
+                                <span class="inline-flex items-center gap-1 rounded-full border border-crimson-border bg-crimson-bg px-[9px] py-[3px] text-xs font-semibold leading-[1.3] tabular-nums whitespace-nowrap text-crimson-text">
+                                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+                                        <circle cx="12" cy="12" r="10" />
+                                        <line x1="12" y1="8" x2="12" y2="12" />
+                                        <line x1="12" y1="16" x2="12.01" y2="16" />
+                                    </svg>
+                                    <span>@task.OverdueLabel</span>
+                                </span>
+                            }
+                        </div>
+
+                        <h3 class="text-[15px] font-semibold leading-[1.35] break-words text-text-primary">@task.Title</h3>
+
+                        <div class="flex flex-col gap-2.5 md:flex-row md:items-center md:justify-between md:gap-3">
+                            <div class="flex flex-col gap-1.5 text-[13px] text-text-secondary md:flex-row md:flex-wrap md:items-center md:gap-x-4 md:gap-y-1.5">
+                                <div class="flex flex-wrap items-center gap-2">
+                                    <span class="inline-flex min-w-0 items-center gap-[7px]">
+                                        <span class="inline-flex h-[26px] w-[26px] shrink-0 items-center justify-center rounded-full border border-border-strong bg-subtle text-xs font-bold text-text-primary"
+                                              aria-hidden="true">@task.AssigneeInitials</span>
+                                        <span>@task.AssigneeName</span>
+                                    </span>
+                                    @if (task.ShowCreatedByYouBadge)
+                                    {
+                                        <span class="inline-flex items-center gap-1 rounded-full border border-border-strong bg-subtle px-2 py-0.5 text-xs font-semibold leading-tight whitespace-nowrap text-text-secondary">
+                                            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                                <path d="M12 20h9" />
+                                                <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z" />
+                                            </svg>
+                                            <span>Created by you</span>
+                                        </span>
+                                    }
+                                </div>
+                                <span class="text-[13px] font-semibold tabular-nums @deadlineClass">@task.MobileDeadlineDisplay</span>
+                            </div>
+
+                            <div class="grid grid-cols-3 gap-2 pt-1 md:inline-flex md:shrink-0 md:items-center md:gap-2 md:pt-0">
+                                <a asp-controller="Tasks"
+                                   asp-action="Details"
+                                   asp-route-id="@task.Code"
+                                   class="inline-flex min-h-11 items-center justify-center rounded-md border border-border-strong bg-surface px-2 text-[13px] font-semibold whitespace-nowrap text-text-primary no-underline transition-colors hover:border-border-input hover:bg-subtle md:min-h-[38px] md:px-3">
+                                    View
+                                </a>
+                                <a asp-controller="Tasks"
+                                   asp-action="Edit"
+                                   asp-route-id="@task.Code"
+                                   class="inline-flex min-h-11 items-center justify-center rounded-md border border-border-strong bg-surface px-2 text-[13px] font-semibold whitespace-nowrap text-text-primary no-underline transition-colors hover:border-border-input hover:bg-subtle md:min-h-[38px] md:px-3">
+                                    Edit
+                                </a>
+                                <button type="button"
+                                        data-delete-id="@task.Code"
+                                        data-delete-title="@task.Title"
+                                        aria-label="Delete task @task.Code"
+                                        class="inline-flex min-h-11 cursor-pointer items-center justify-center rounded-md border border-crimson-border bg-surface px-2 text-[13px] font-semibold whitespace-nowrap text-crimson-text transition-colors hover:border-crimson-solid hover:bg-crimson-bg md:min-h-[38px] md:px-3">
+                                    Delete
+                                </button>
+                            </div>
+                        </div>
+                    </article>
+                }
+            </div>
+
+            <!-- Desktop Operational Table (>= 1024px) -->
+            <div class="hidden w-full overflow-x-auto lg:block">
+                <table class="w-full border-collapse text-left">
+                    <thead>
+                        <tr>
+                            <th scope="col" class="border-b border-border-default bg-subtle px-3.5 py-3 text-xs font-semibold tracking-[0.02em] whitespace-nowrap text-text-secondary">Task</th>
+                            <th scope="col" class="border-b border-border-default bg-subtle px-3.5 py-3 text-xs font-semibold tracking-[0.02em] whitespace-nowrap text-text-secondary">Priority</th>
+                            <th scope="col" class="border-b border-border-default bg-subtle px-3.5 py-3 text-xs font-semibold tracking-[0.02em] whitespace-nowrap text-text-secondary">Status</th>
+                            <th scope="col" class="border-b border-border-default bg-subtle px-3.5 py-3 text-xs font-semibold tracking-[0.02em] whitespace-nowrap text-text-secondary">Assignee</th>
+                            <th scope="col" class="border-b border-border-default bg-subtle px-3.5 py-3 text-xs font-semibold tracking-[0.02em] whitespace-nowrap text-text-secondary">Deadline</th>
+                            <th scope="col" class="border-b border-border-default bg-subtle px-3.5 py-3 text-xs font-semibold tracking-[0.02em] whitespace-nowrap text-text-secondary">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="desktop-task-tbody">
+                        @foreach (var task in Model.Tasks)
+                        {
+                            var rowClasses = task.IsOverdue
+                                ? "tf-row-overdue bg-crimson-row transition-colors hover:bg-crimson-row-hover"
+                                : "transition-colors hover:bg-row-hover";
+                            var deadlineClass = task.IsOverdue ? "text-crimson-text" : "text-text-secondary";
+
+                            <tr class="@rowClasses" data-task-code="@task.Code">
+                                <td class="border-b border-border-default px-3.5 py-3 align-middle text-[13.5px] [tr:last-child_&]:border-b-0">
+                                    <div class="flex min-w-[180px] flex-col gap-1">
+                                        <div class="flex flex-col items-start gap-1">
+                                            <span class="inline-flex items-center rounded-sm border border-border-default bg-subtle px-2 py-0.5 font-mono text-xs font-semibold tracking-[0.01em] tabular-nums whitespace-nowrap text-text-secondary">@task.Code</span>
+                                            <a asp-controller="Tasks"
+                                               asp-action="Details"
+                                               asp-route-id="@task.Code"
+                                               class="font-semibold text-text-primary no-underline hover:text-brand hover:underline">@task.Title</a>
+                                        </div>
+                                        <span class="text-xs text-text-muted">@task.Category</span>
+                                    </div>
+                                </td>
+                                <td class="border-b border-border-default px-3.5 py-3 align-middle text-[13.5px] [tr:last-child_&]:border-b-0">
+                                    <span class="inline-flex items-center gap-1 rounded-full border px-[9px] py-[3px] text-xs font-semibold leading-[1.3] whitespace-nowrap @PriorityBadgeClass(task.Priority)">@task.Priority</span>
+                                </td>
+                                <td class="border-b border-border-default px-3.5 py-3 align-middle text-[13.5px] [tr:last-child_&]:border-b-0">
+                                    <span class="inline-flex items-center gap-1 rounded-full border px-[9px] py-[3px] text-xs font-semibold leading-[1.3] whitespace-nowrap @StatusBadgeClass(task.Status)">@task.Status</span>
+                                </td>
+                                <td class="border-b border-border-default px-3.5 py-3 align-middle text-[13.5px] [tr:last-child_&]:border-b-0">
+                                    <div class="flex flex-col items-start gap-1">
+                                        <span class="inline-flex min-w-0 items-center gap-[7px] whitespace-nowrap text-text-primary">
+                                            <span class="inline-flex h-[26px] w-[26px] shrink-0 items-center justify-center rounded-full border border-border-strong bg-subtle text-xs font-bold text-text-primary"
+                                                  aria-hidden="true">@task.AssigneeInitials</span>
+                                            <span>@task.AssigneeName</span>
+                                        </span>
+                                        @if (task.ShowCreatedByYouBadge)
+                                        {
+                                            <span class="inline-flex items-center gap-1 rounded-full border border-border-strong bg-subtle px-2 py-0.5 text-xs font-semibold leading-tight whitespace-nowrap text-text-secondary">
+                                                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                                    <path d="M12 20h9" />
+                                                    <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z" />
+                                                </svg>
+                                                <span>Created by you</span>
+                                            </span>
+                                        }
+                                    </div>
+                                </td>
+                                <td class="border-b border-border-default px-3.5 py-3 align-middle text-[13.5px] [tr:last-child_&]:border-b-0">
+                                    <div class="flex flex-col items-start gap-1 whitespace-nowrap">
+                                        <span class="text-[13px] font-semibold tabular-nums @deadlineClass">@task.DeadlineDisplay</span>
+                                        @if (task.IsOverdue && task.OverdueLabel is not null)
+                                        {
+                                            <span class="inline-flex items-center gap-1 rounded-full border border-crimson-border bg-crimson-bg px-[9px] py-[3px] text-xs font-semibold leading-[1.3] tabular-nums whitespace-nowrap text-crimson-text">
+                                                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+                                                    <circle cx="12" cy="12" r="10" />
+                                                    <line x1="12" y1="8" x2="12" y2="12" />
+                                                    <line x1="12" y1="16" x2="12.01" y2="16" />
+                                                </svg>
+                                                <span>@task.OverdueLabel</span>
+                                            </span>
+                                        }
+                                    </div>
+                                </td>
+                                <td class="border-b border-border-default px-3.5 py-3 align-middle text-[13.5px] [tr:last-child_&]:border-b-0">
+                                    <div class="inline-flex items-center gap-1.5">
+                                        <a asp-controller="Tasks"
+                                           asp-action="Details"
+                                           asp-route-id="@task.Code"
+                                           class="inline-flex min-h-9 items-center justify-center rounded-md border border-border-strong bg-surface px-[11px] text-[13px] font-semibold whitespace-nowrap text-text-primary no-underline transition-colors hover:border-border-input hover:bg-subtle">
+                                            View
+                                        </a>
+                                        <a asp-controller="Tasks"
+                                           asp-action="Edit"
+                                           asp-route-id="@task.Code"
+                                           class="inline-flex min-h-9 items-center justify-center rounded-md border border-border-strong bg-surface px-[11px] text-[13px] font-semibold whitespace-nowrap text-text-primary no-underline transition-colors hover:border-border-input hover:bg-subtle">
+                                            Edit
+                                        </a>
+                                        <button type="button"
+                                                data-delete-id="@task.Code"
+                                                data-delete-title="@task.Title"
+                                                aria-label="Delete task @task.Code"
+                                                class="inline-flex min-h-9 cursor-pointer items-center justify-center rounded-md border border-crimson-border bg-surface px-[11px] text-[13px] font-semibold whitespace-nowrap text-crimson-text transition-colors hover:border-crimson-solid hover:bg-crimson-bg">
+                                            Delete
+                                        </button>
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+
+            <partial name="_Pagination" model="Model.Pagination" />
+        </div>
+    }
+</section>
+
+<!-- Native Accessible Delete Confirmation Dialog -->
+<partial name="_TaskDeleteDialog" />

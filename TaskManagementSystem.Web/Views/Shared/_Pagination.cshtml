@@ -1,0 +1,81 @@
+@using TaskManagementSystem.Web.Models
+@model PaginationViewModel
+
+@if (Model.ShowPagination)
+{
+    <nav aria-label="Pagination"
+         class="flex flex-wrap items-center justify-between gap-2.5 border-t border-border-default bg-subtle px-4 py-3">
+        <span class="text-xs font-semibold tabular-nums text-text-secondary">
+            Page @Model.CurrentPage of @Model.TotalPages
+        </span>
+
+        <div class="flex flex-wrap items-center gap-1.5">
+            @if (Model.CurrentPage > 1)
+            {
+                <a asp-controller="Dashboard"
+                   asp-action="Index"
+                   asp-route-search="@Model.Search"
+                   asp-route-status="@(Model.Status == "all" ? null : Model.Status)"
+                   asp-route-priority="@(Model.Priority == "all" ? null : Model.Priority)"
+                   asp-route-assignee="@(Model.Assignee == "all" ? null : Model.Assignee)"
+                   asp-route-page="@(Model.CurrentPage - 1)"
+                   class="inline-flex min-h-11 items-center justify-center rounded-md border border-border-strong bg-surface px-3 text-[13px] font-semibold whitespace-nowrap text-text-primary no-underline transition-colors hover:border-border-input hover:bg-canvas">
+                    Previous
+                </a>
+            }
+            else
+            {
+                <span aria-disabled="true"
+                      class="inline-flex min-h-11 items-center justify-center rounded-md border border-border-default bg-subtle px-3 text-[13px] font-semibold whitespace-nowrap text-text-muted">
+                    Previous
+                </span>
+            }
+
+            @for (var p = 1; p <= Model.TotalPages; p++)
+            {
+                if (p == Model.CurrentPage)
+                {
+                    <span aria-current="page"
+                          class="inline-flex min-h-11 min-w-11 items-center justify-center rounded-md border border-brand bg-brand px-2.5 text-[13px] font-semibold tabular-nums text-surface">
+                        @p
+                    </span>
+                }
+                else
+                {
+                    <a asp-controller="Dashboard"
+                       asp-action="Index"
+                       asp-route-search="@Model.Search"
+                       asp-route-status="@(Model.Status == "all" ? null : Model.Status)"
+                       asp-route-priority="@(Model.Priority == "all" ? null : Model.Priority)"
+                       asp-route-assignee="@(Model.Assignee == "all" ? null : Model.Assignee)"
+                       asp-route-page="@p"
+                       aria-label="Go to page @p"
+                       class="inline-flex min-h-11 min-w-11 items-center justify-center rounded-md border border-border-strong bg-surface px-2.5 text-[13px] font-semibold tabular-nums text-text-primary no-underline transition-colors hover:border-border-input hover:bg-canvas">
+                        @p
+                    </a>
+                }
+            }
+
+            @if (Model.CurrentPage < Model.TotalPages)
+            {
+                <a asp-controller="Dashboard"
+                   asp-action="Index"
+                   asp-route-search="@Model.Search"
+                   asp-route-status="@(Model.Status == "all" ? null : Model.Status)"
+                   asp-route-priority="@(Model.Priority == "all" ? null : Model.Priority)"
+                   asp-route-assignee="@(Model.Assignee == "all" ? null : Model.Assignee)"
+                   asp-route-page="@(Model.CurrentPage + 1)"
+                   class="inline-flex min-h-11 items-center justify-center rounded-md border border-border-strong bg-surface px-3 text-[13px] font-semibold whitespace-nowrap text-text-primary no-underline transition-colors hover:border-border-input hover:bg-canvas">
+                    Next
+                </a>
+            }
+            else
+            {
+                <span aria-disabled="true"
+                      class="inline-flex min-h-11 items-center justify-center rounded-md border border-border-default bg-subtle px-3 text-[13px] font-semibold whitespace-nowrap text-text-muted">
+                    Next
+                </span>
+            }
+        </div>
+    </nav>
+}

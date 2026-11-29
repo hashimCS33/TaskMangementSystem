@@ -1,0 +1,25 @@
+@using TaskManagementSystem.Web.Controllers
+@model ErrorViewModel
+@{
+    ViewData["Title"] = "403 — Access Denied";
+}
+
+<section class="mx-auto my-6 flex w-full max-w-[480px] flex-col items-center rounded-lg border border-border-default bg-surface p-7 text-center shadow-card"
+         aria-label="Access denied">
+    <div class="inline-flex h-16 w-16 items-center justify-center rounded-full border border-crimson-border bg-crimson-bg text-crimson-solid" aria-hidden="true">
+        <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+            <rect x="9" y="11" width="6" height="5" rx="1" />
+            <path d="M10 11V9a2 2 0 1 1 4 0v2" />
+        </svg>
+    </div>
+    <h2 class="mt-4 font-display text-xl font-bold tracking-[-0.02em] text-text-primary">@Model.Heading</h2>
+    <p class="mt-2 text-sm text-text-secondary">@Model.Message</p>
+    <div class="mt-6 flex flex-wrap justify-center gap-2.5">
+        <a asp-controller="Dashboard"
+           asp-action="Index"
+           class="inline-flex min-h-11 items-center justify-center rounded-md bg-brand px-5 text-sm font-semibold text-surface no-underline transition-colors hover:bg-brand-hover">
+            Return to Dashboard
+        </a>
+    </div>
+</section>

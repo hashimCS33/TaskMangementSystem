@@ -1,0 +1,275 @@
+@using TaskManagementSystem.Web.Models
+@model AdminUsersViewModel
+@{
+    ViewData["Title"] = Model.PageTitle;
+}
+
+<!-- Summary Counters -->
+@if (Model.ViewState == "loading")
+{
+    <section aria-label="Loading user metrics" aria-busy="true" class="grid grid-cols-3 gap-3 md:gap-4">
+        @for (var i = 0; i < 3; i++)
+        {
+            <div class="rounded-lg border border-border-default bg-surface p-4 shadow-card">
+                <div class="tf-skel h-3.5 w-20"></div>
+                <div class="mt-2.5 tf-skel h-7 w-12"></div>
+            </div>
+        }
+    </section>
+}
+else
+{
+    <section aria-label="User directory summary" class="grid grid-cols-3 gap-3 md:gap-4">
+        <div class="flex flex-col justify-between rounded-lg border border-border-default bg-surface p-4 shadow-card">
+            <span class="text-xs font-semibold text-text-secondary">Total Users</span>
+            <span class="mt-2 font-display text-2xl font-bold tabular-nums text-text-primary">@(Model.ViewState == "error" ? "—" : Model.TotalUsers.ToString())</span>
+        </div>
+        <div class="flex flex-col justify-between rounded-lg border border-border-default bg-surface p-4 shadow-card">
+            <span class="text-xs font-semibold text-text-secondary">Active</span>
+            <span class="mt-2 font-display text-2xl font-bold tabular-nums text-emerald-text">@(Model.ViewState == "error" ? "—" : Model.ActiveUsersCount.ToString())</span>
+        </div>
+        <div class="flex flex-col justify-between rounded-lg border border-border-default border-l-[3px] border-l-brand bg-surface p-4 shadow-card">
+            <span class="text-xs font-semibold text-text-secondary">Active Admins</span>
+            <span class="mt-2 font-display text-2xl font-bold tabular-nums text-brand">@(Model.ViewState == "error" ? "—" : Model.ActiveAdminsCount.ToString())</span>
+        </div>
+    </section>
+}
+
+@if (Model.ShowSafeguardBanner)
+{
+    <div role="alert"
+         class="flex items-start gap-2.5 rounded-lg border border-crimson-border border-l-4 border-l-crimson-solid bg-crimson-bg p-4 text-sm font-medium text-crimson-text">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="mt-0.5 shrink-0" aria-hidden="true">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+            <line x1="12" y1="8" x2="12" y2="12" />
+            <line x1="12" y1="16" x2="12.01" y2="16" />
+        </svg>
+        <span>Action blocked: Cannot demote or deactivate the last active Admin account. Assign another active Admin first.</span>
+    </div>
+}
+
+@if (!string.IsNullOrEmpty(Model.SuccessBanner))
+{
+    <div role="status" class="rounded-lg border border-emerald-border bg-emerald-bg px-4 py-3 text-sm font-semibold text-emerald-text">
+        @Model.SuccessBanner
+    </div>
+}
+
+<section class="min-w-0 overflow-hidden rounded-lg border border-border-default bg-surface shadow-card" aria-label="User directory">
+    <form method="get"
+          asp-controller="AdminUsers"
+          asp-action="Index"
+          class="grid grid-cols-1 gap-2.5 border-b border-border-default bg-surface px-4 py-3.5 min-[360px]:grid-cols-2 md:grid-cols-[minmax(0,1.6fr)_repeat(2,minmax(0,1fr))_auto] md:items-center">
+        <div class="relative col-span-full min-w-0 md:col-span-1">
+            <label for="search-users" class="sr-only">Search users by name or email</label>
+            <input id="search-users"
+                   name="search"
+                   type="search"
+                   value="@Model.Search"
+                   placeholder="Search by name or email..."
+                   class="h-11 w-full min-w-0 rounded-md border border-border-input bg-surface px-3 text-sm text-text-primary placeholder:text-text-muted" />
+        </div>
+        <div class="min-w-0">
+            <label for="filter-user-role" class="sr-only">Filter by role</label>
+            <select id="filter-user-role" name="roleFilter" data-auto-submit="true" class="h-11 w-full min-w-0 rounded-md border border-border-input bg-surface px-3 text-sm text-text-primary">
+                <option value="all" selected="@(Model.RoleFilter == "all")">All Roles</option>
+                <option value="Admin" selected="@(Model.RoleFilter == "Admin")">Admin</option>
+                <option value="User" selected="@(Model.RoleFilter == "User")">User</option>
+            </select>
+        </div>
+        <div class="min-w-0">
+            <label for="filter-user-status" class="sr-only">Filter by status</label>
+            <select id="filter-user-status" name="statusFilter" data-auto-submit="true" class="h-11 w-full min-w-0 rounded-md border border-border-input bg-surface px-3 text-sm text-text-primary">
+                <option value="all" selected="@(Model.StatusFilter == "all")">All Statuses</option>
+                <option value="Active" selected="@(Model.StatusFilter == "Active")">Active</option>
+                <option value="Deactivated" selected="@(Model.StatusFilter == "Deactivated")">Deactivated</option>
+            </select>
+        </div>
+        <a asp-controller="AdminUsers"
+           asp-action="Index"
+           class="inline-flex min-h-11 items-center justify-center rounded-md border border-border-strong bg-surface px-3.5 text-[13.5px] font-semibold text-text-primary no-underline hover:bg-subtle">
+            Reset
+        </a>
+    </form>
+
+    <div class="flex flex-wrap items-center justify-between gap-2 border-b border-border-default bg-subtle px-4 py-2.5">
+        <h2 class="text-[13px] font-semibold text-text-primary">Workspace Accounts</h2>
+        <span class="text-xs font-semibold tabular-nums text-text-secondary">@Model.ResultSummaryText</span>
+    </div>
+
+    @if (Model.ViewState == "loading")
+    {
+        <div role="status" aria-busy="true" aria-label="Loading users" class="flex flex-col divide-y divide-border-default">
+            @for (var i = 0; i < 4; i++)
+            {
+                <div class="flex items-center justify-between gap-3 p-4">
+                    <div class="tf-skel h-5 w-48"></div>
+                    <div class="tf-skel h-9 w-28"></div>
+                </div>
+            }
+        </div>
+    }
+    else if (Model.ViewState == "error")
+    {
+        <div role="alert" class="p-4">
+            <div class="rounded-md border border-crimson-border border-l-4 border-l-crimson-solid bg-crimson-bg p-4 text-sm text-crimson-text">
+                <p class="font-bold">Unable to load user directory right now.</p>
+                <p class="mt-1">Please retry loading workspace accounts.</p>
+                <a asp-controller="AdminUsers" asp-action="Index" class="mt-3 inline-flex min-h-11 items-center rounded-md bg-crimson-solid px-4 text-[13px] font-semibold text-surface no-underline">Retry</a>
+            </div>
+        </div>
+    }
+    else if (Model.ViewState == "empty" || Model.Users.Count == 0)
+    {
+        <div class="flex flex-col items-center gap-3 px-5 py-10 text-center">
+            <h3 class="font-display text-lg font-bold text-text-primary">No users match your search criteria</h3>
+            <p class="text-sm text-text-secondary">Try clearing the search query or role/status filters.</p>
+            <a asp-controller="AdminUsers" asp-action="Index" class="inline-flex min-h-11 items-center rounded-md border border-border-strong bg-surface px-4 text-sm font-semibold text-text-primary no-underline hover:bg-subtle">Reset Filters</a>
+        </div>
+    }
+    else
+    {
+        <!-- Mobile & Tablet Stacked User Cards (< 1024px) -->
+        <div class="flex flex-col divide-y divide-border-default lg:hidden" role="region" aria-label="User cards">
+            @foreach (var u in Model.Users)
+            {
+                <article class="flex flex-col gap-3 border-l-[3px] @(u.IsLastActiveAdmin ? "border-l-brand" : "border-l-transparent") p-4">
+                    <div class="flex items-start justify-between gap-2">
+                        <div class="flex min-w-0 items-center gap-2.5">
+                            <span class="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-brand text-xs font-bold text-surface" aria-hidden="true">@u.Initials</span>
+                            <div class="min-w-0">
+                                <p class="truncate text-sm font-semibold text-text-primary">@u.Name</p>
+                                <p class="truncate text-xs text-text-muted">@u.Email</p>
+                            </div>
+                        </div>
+                        <span class="inline-flex shrink-0 rounded-full border px-2.5 py-0.5 text-xs font-semibold @(u.IsActive ? "border-emerald-border bg-emerald-bg text-emerald-text" : "border-neutral-border bg-neutral-bg text-neutral-text")">
+                            @(u.IsActive ? "Active" : "Deactivated")
+                        </span>
+                    </div>
+
+                    @if (u.IsLastActiveAdmin)
+                    {
+                        <div class="flex flex-wrap items-center gap-1.5">
+                            <span class="inline-flex items-center gap-1 rounded-full border border-brand-soft-border bg-brand-soft-bg px-2.5 py-0.5 text-xs font-semibold text-brand-soft-text">Last Active Admin</span>
+                            <span class="text-xs text-text-secondary">Protected: assign another active Admin first.</span>
+                        </div>
+                    }
+
+                    <form method="post" asp-controller="AdminUsers" asp-action="UpdateRole" class="flex flex-col gap-1.5">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" name="userId" value="@u.Id" />
+                        <label for="m-role-@u.Id" class="text-xs font-semibold text-text-secondary">Workspace Role</label>
+                        <select id="m-role-@u.Id" name="newRole" data-auto-submit="true" class="h-11 w-full rounded-md border border-border-input bg-surface px-3 text-sm text-text-primary">
+                            <option value="Admin" selected="@(u.Role == "Admin")">Admin</option>
+                            <option value="User" selected="@(u.Role == "User")">User</option>
+                        </select>
+                    </form>
+
+                    <form method="post" asp-controller="AdminUsers" asp-action="ToggleStatus">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" name="userId" value="@u.Id" />
+                        @if (u.IsLastActiveAdmin)
+                        {
+                            <button type="submit"
+                                    class="inline-flex min-h-11 w-full cursor-pointer items-center justify-center rounded-md border border-dashed border-border-strong bg-subtle px-3 text-[13px] font-semibold text-text-secondary hover:bg-muted">
+                                Protected (Last Admin)
+                            </button>
+                        }
+                        else if (u.IsActive)
+                        {
+                            <button type="submit"
+                                    class="inline-flex min-h-11 w-full cursor-pointer items-center justify-center rounded-md border border-crimson-border bg-surface px-3 text-[13px] font-semibold text-crimson-text hover:bg-crimson-bg">
+                                Deactivate Account
+                            </button>
+                        }
+                        else
+                        {
+                            <button type="submit"
+                                    class="inline-flex min-h-11 w-full cursor-pointer items-center justify-center rounded-md bg-brand px-3 text-[13px] font-semibold text-surface hover:bg-brand-hover">
+                                Reactivate Account
+                            </button>
+                        }
+                    </form>
+                </article>
+            }
+        </div>
+
+        <!-- Desktop Table (>= 1024px) -->
+        <div class="hidden w-full overflow-x-auto lg:block">
+            <table class="w-full border-collapse text-left">
+                <thead>
+                    <tr>
+                        <th scope="col" class="border-b border-border-default bg-subtle px-4 py-3 text-xs font-semibold text-text-secondary">User</th>
+                        <th scope="col" class="border-b border-border-default bg-subtle px-4 py-3 text-xs font-semibold text-text-secondary">Email</th>
+                        <th scope="col" class="border-b border-border-default bg-subtle px-4 py-3 text-xs font-semibold text-text-secondary">Role</th>
+                        <th scope="col" class="border-b border-border-default bg-subtle px-4 py-3 text-xs font-semibold text-text-secondary">Account Status</th>
+                        <th scope="col" class="border-b border-border-default bg-subtle px-4 py-3 text-xs font-semibold text-text-secondary">Actions</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-border-default">
+                    @foreach (var u in Model.Users)
+                    {
+                        <tr class="hover:bg-row-hover">
+                            <td class="px-4 py-3.5 align-middle">
+                                <div class="flex items-center gap-2.5">
+                                    <span class="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-brand text-xs font-bold text-surface" aria-hidden="true">@u.Initials</span>
+                                    <div>
+                                        <p class="text-sm font-semibold text-text-primary">@u.Name</p>
+                                        @if (u.IsLastActiveAdmin)
+                                        {
+                                            <span class="mt-0.5 inline-flex rounded-full border border-brand-soft-border bg-brand-soft-bg px-2 py-0.5 text-xs font-semibold text-brand-soft-text">Last Active Admin</span>
+                                        }
+                                    </div>
+                                </div>
+                            </td>
+                            <td class="px-4 py-3.5 align-middle text-[13.5px] text-text-secondary">@u.Email</td>
+                            <td class="px-4 py-3.5 align-middle">
+                                <form method="post" asp-controller="AdminUsers" asp-action="UpdateRole">
+                                    @Html.AntiForgeryToken()
+                                    <input type="hidden" name="userId" value="@u.Id" />
+                                    <label for="d-role-@u.Id" class="sr-only">Role for @u.Name</label>
+                                    <select id="d-role-@u.Id" name="newRole" data-auto-submit="true" class="h-10 rounded-md border border-border-input bg-surface px-2.5 text-sm text-text-primary">
+                                        <option value="Admin" selected="@(u.Role == "Admin")">Admin</option>
+                                        <option value="User" selected="@(u.Role == "User")">User</option>
+                                    </select>
+                                </form>
+                            </td>
+                            <td class="px-4 py-3.5 align-middle">
+                                <span class="inline-flex rounded-full border px-2.5 py-0.5 text-xs font-semibold @(u.IsActive ? "border-emerald-border bg-emerald-bg text-emerald-text" : "border-neutral-border bg-neutral-bg text-neutral-text")">
+                                    @(u.IsActive ? "Active" : "Deactivated")
+                                </span>
+                            </td>
+                            <td class="px-4 py-3.5 align-middle">
+                                <form method="post" asp-controller="AdminUsers" asp-action="ToggleStatus">
+                                    @Html.AntiForgeryToken()
+                                    <input type="hidden" name="userId" value="@u.Id" />
+                                    @if (u.IsLastActiveAdmin)
+                                    {
+                                        <button type="submit"
+                                                class="inline-flex min-h-10 cursor-pointer items-center justify-center rounded-md border border-dashed border-border-strong bg-subtle px-3 text-[13px] font-semibold text-text-secondary hover:bg-muted">
+                                            Protected (Last Admin)
+                                        </button>
+                                    }
+                                    else if (u.IsActive)
+                                    {
+                                        <button type="submit"
+                                                class="inline-flex min-h-10 cursor-pointer items-center justify-center rounded-md border border-crimson-border bg-surface px-3 text-[13px] font-semibold text-crimson-text hover:bg-crimson-bg">
+                                            Deactivate
+                                        </button>
+                                    }
+                                    else
+                                    {
+                                        <button type="submit"
+                                                class="inline-flex min-h-10 cursor-pointer items-center justify-center rounded-md bg-brand px-3 text-[13px] font-semibold text-surface hover:bg-brand-hover">
+                                            Reactivate
+                                        </button>
+                                    }
+                                </form>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</section>

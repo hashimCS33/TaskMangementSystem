@@ -1,0 +1,182 @@
+@using TaskManagementSystem.Web.Models
+@model TaskFormViewModel
+@{
+    ViewData["Title"] = Model.PageTitle;
+    var titleInvalid = ViewData.ModelState.TryGetValue(nameof(Model.Title), out var tS) && tS.Errors.Count > 0;
+    var descInvalid = ViewData.ModelState.TryGetValue(nameof(Model.Description), out var dS) && dS.Errors.Count > 0;
+    var deadlineInvalid = ViewData.ModelState.TryGetValue(nameof(Model.Deadline), out var dlS) && dlS.Errors.Count > 0;
+    var actionName = Model.IsEdit ? "Edit" : "Create";
+}
+
+<div class="mx-auto flex w-full max-w-[760px] flex-col gap-4">
+    <div>
+        <a asp-controller="Dashboard"
+           asp-action="Index"
+           class="inline-flex min-h-11 items-center gap-1.5 rounded-md border border-border-strong bg-surface px-3.5 text-[13px] font-semibold text-text-primary no-underline transition-colors hover:bg-subtle">
+            <span aria-hidden="true">←</span>
+            <span>Back to Dashboard</span>
+        </a>
+    </div>
+
+    <section class="rounded-lg border border-border-default bg-surface p-5 shadow-card md:p-7" aria-label="@Model.PageTitle form">
+        @if (Model.ViewState == "loading")
+        {
+            <div role="status" aria-busy="true" aria-label="Loading task form" class="flex flex-col gap-4">
+                <div class="tf-skel h-6 w-48"></div>
+                <div class="tf-skel h-11 w-full"></div>
+                <div class="tf-skel h-28 w-full"></div>
+                <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                    <div class="tf-skel h-11 w-full"></div>
+                    <div class="tf-skel h-11 w-full"></div>
+                </div>
+            </div>
+        }
+        else if (Model.ViewState == "error")
+        {
+            <div role="alert" class="rounded-md border border-crimson-border border-l-4 border-l-crimson-solid bg-crimson-bg p-4 text-sm text-crimson-text">
+                <p class="font-bold">Unable to save or load task data right now.</p>
+                <p class="mt-1">An unexpected server error occurred. Please retry.</p>
+            </div>
+        }
+        else
+        {
+            <p class="text-xs font-semibold tracking-[0.02em] text-brand">Tasks · @(Model.IsEdit ? Model.Code : "New Item")</p>
+            <h2 class="mt-1 font-display text-xl font-bold tracking-[-0.02em] text-text-primary">
+                @(Model.IsEdit ? $"Edit Task {Model.Code}" : "Create New Task")
+            </h2>
+            <p class="mt-1 text-sm text-text-secondary">@Model.PageSubtitle</p>
+
+            @if (!string.IsNullOrEmpty(Model.ConflictError))
+            {
+                <div role="alert" class="mt-4 rounded-md border border-crimson-border border-l-4 border-l-crimson-solid bg-crimson-bg p-3.5 text-[13px] font-medium text-crimson-text">
+                    @Model.ConflictError
+                </div>
+            }
+
+            @if (!ViewData.ModelState.IsValid)
+            {
+                <div role="alert" class="mt-4 rounded-md border border-crimson-border border-l-4 border-l-crimson-solid bg-crimson-bg p-3.5 text-[13px] font-medium text-crimson-text">
+                    Please fix the highlighted fields before submitting.
+                </div>
+            }
+
+            <form method="post"
+                  asp-controller="Tasks"
+                  asp-action="@actionName"
+                  asp-route-id="@Model.Code"
+                  class="mt-5 flex flex-col gap-4"
+                  novalidate>
+                @Html.AntiForgeryToken()
+                <input type="hidden" asp-for="ConcurrencyStamp" />
+
+                <div class="flex flex-col gap-1.5">
+                    <div class="flex items-center justify-between gap-2">
+                        <label asp-for="Title" class="text-[13px] font-semibold text-text-primary">
+                            Task Title <span class="text-crimson-text" aria-hidden="true">*</span>
+                        </label>
+                        <span id="title-counter" class="font-mono text-xs font-semibold tabular-nums text-text-muted">@((Model.Title ?? string.Empty).Length) / 200</span>
+                    </div>
+                    <input asp-for="Title"
+                           maxlength="200"
+                           data-counter-target="title-counter"
+                           data-counter-max="200"
+                           placeholder="e.g., Audit role permissions on Admin panel"
+                           aria-invalid="@(titleInvalid ? "true" : null)"
+                           aria-describedby="@(titleInvalid ? "tf-title-err" : null)"
+                           class="h-11 w-full rounded-md border @(titleInvalid ? "border-crimson-solid" : "border-border-input") bg-surface px-3 text-sm text-text-primary placeholder:text-text-muted" />
+                    <span id="tf-title-err" asp-validation-for="Title" class="text-xs font-semibold text-crimson-text"></span>
+                </div>
+
+                <div class="flex flex-col gap-1.5">
+                    <div class="flex items-center justify-between gap-2">
+                        <label asp-for="Description" class="text-[13px] font-semibold text-text-primary">Description</label>
+                        <span id="desc-counter" class="font-mono text-xs font-semibold tabular-nums text-text-muted">@((Model.Description ?? string.Empty).Length) / 2000</span>
+                    </div>
+                    <textarea asp-for="Description"
+                              rows="4"
+                              maxlength="2000"
+                              data-counter-target="desc-counter"
+                              data-counter-max="2000"
+                              placeholder="Add acceptance notes, technical context, or handoff instructions..."
+                              aria-invalid="@(descInvalid ? "true" : null)"
+                              aria-describedby="@(descInvalid ? "tf-desc-err" : null)"
+                              class="w-full rounded-md border @(descInvalid ? "border-crimson-solid" : "border-border-input") bg-surface p-3 text-sm text-text-primary placeholder:text-text-muted"></textarea>
+                    <span id="tf-desc-err" asp-validation-for="Description" class="text-xs font-semibold text-crimson-text"></span>
+                </div>
+
+                <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                    <div class="flex flex-col gap-1.5">
+                        <label asp-for="Priority" class="text-[13px] font-semibold text-text-primary">Priority</label>
+                        <select asp-for="Priority" class="h-11 w-full rounded-md border border-border-input bg-surface px-3 text-sm text-text-primary">
+                            <option value="Low">Low</option>
+                            <option value="Medium">Medium</option>
+                            <option value="High">High</option>
+                            <option value="Critical">Critical</option>
+                        </select>
+                        <span asp-validation-for="Priority" class="text-xs font-semibold text-crimson-text"></span>
+                    </div>
+
+                    <div class="flex flex-col gap-1.5">
+                        <label asp-for="Status" class="text-[13px] font-semibold text-text-primary">Status</label>
+                        <select asp-for="Status" class="h-11 w-full rounded-md border border-border-input bg-surface px-3 text-sm text-text-primary">
+                            <option value="To Do">To Do</option>
+                            <option value="In Progress">In Progress</option>
+                            <option value="Done">Done</option>
+                        </select>
+                        <span asp-validation-for="Status" class="text-xs font-semibold text-crimson-text"></span>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                    <div class="flex flex-col gap-1.5">
+                        <label asp-for="Deadline" class="text-[13px] font-semibold text-text-primary">Deadline (Optional)</label>
+                        <input asp-for="Deadline"
+                               type="date"
+                               aria-invalid="@(deadlineInvalid ? "true" : null)"
+                               aria-describedby="tf-deadline-help @(deadlineInvalid ? "tf-deadline-err" : "")"
+                               class="h-11 w-full rounded-md border @(deadlineInvalid ? "border-crimson-solid" : "border-border-input") bg-surface px-3 text-sm text-text-primary" />
+                        <span id="tf-deadline-help" class="text-xs text-text-muted">
+                            @(Model.IsEdit ? "Optional. Leave blank to clear deadline." : "Optional. Past dates are rejected when creating a task.")
+                        </span>
+                        <span id="tf-deadline-err" asp-validation-for="Deadline" class="text-xs font-semibold text-crimson-text"></span>
+                    </div>
+
+                    @if (Model.IsAdmin)
+                    {
+                        <div class="flex flex-col gap-1.5">
+                            <label asp-for="AssigneeId" class="text-[13px] font-semibold text-text-primary">Assignee</label>
+                            <select asp-for="AssigneeId" class="h-11 w-full rounded-md border border-border-input bg-surface px-3 text-sm text-text-primary">
+                                @foreach (var u in Model.ActiveUsers)
+                                {
+                                    <option value="@u.Id">@u.FullName (@u.Role)</option>
+                                }
+                            </select>
+                            <span class="text-xs text-text-muted">Active workspace accounts only.</span>
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="flex flex-col gap-1.5">
+                            <span class="text-[13px] font-semibold text-text-primary">Assignee</span>
+                            <div class="flex h-11 items-center rounded-md border border-border-default bg-subtle px-3 text-sm font-medium text-text-secondary">
+                                @Model.CurrentUserName (Assigned to you)
+                            </div>
+                        </div>
+                    }
+                </div>
+
+                <div class="mt-2 flex flex-col-reverse gap-2.5 border-t border-border-default pt-4 sm:flex-row sm:justify-end">
+                    <a asp-controller="Dashboard"
+                       asp-action="Index"
+                       class="inline-flex min-h-11 items-center justify-center rounded-md border border-border-strong bg-surface px-4 text-sm font-semibold text-text-primary no-underline transition-colors hover:bg-subtle">
+                        Cancel
+                    </a>
+                    <button type="submit"
+                            class="inline-flex min-h-11 cursor-pointer items-center justify-center rounded-md bg-brand px-5 text-sm font-semibold text-surface transition-colors hover:bg-brand-hover active:bg-brand-active">
+                        @(Model.IsEdit ? "Save Changes" : "Create Task")
+                    </button>
+                </div>
+            </form>
+        }
+    </section>
+</div>

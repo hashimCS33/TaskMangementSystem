@@ -1,0 +1,44 @@
+@{
+    var pageTitle = ViewData["Title"] as string ?? "Sign In";
+}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>TaskFlow — @pageTitle</title>
+    <link rel="stylesheet" href="~/css/app.css" asp-append-version="true" />
+</head>
+<body class="flex min-h-screen flex-col bg-canvas font-sans text-text-primary antialiased">
+    <a class="skip-link" href="#main-content">Skip to main content</a>
+
+    <header class="border-b border-border-default bg-surface px-4 py-3.5 md:px-6">
+        <div class="mx-auto flex w-full max-w-[1120px] items-center justify-between gap-3">
+            <a asp-controller="Dashboard"
+               asp-action="Index"
+               class="inline-flex items-center gap-2.5 text-inherit no-underline"
+               aria-label="TaskFlow home">
+                <svg width="32" height="32" viewBox="0 0 36 36" fill="none" aria-hidden="true" focusable="false" class="shrink-0">
+                    <rect x="1" y="1" width="34" height="34" rx="9" class="fill-brand" />
+                    <path d="M9 11.5H27" class="stroke-on-dark" stroke-width="2.4" stroke-linecap="round" />
+                    <path d="M15.5 11.5V25" class="stroke-on-dark" stroke-width="2.4" stroke-linecap="round" />
+                    <path d="M19.5 18H26" class="stroke-brand-mark-bar" stroke-width="2.2" stroke-linecap="round" />
+                    <circle cx="24.5" cy="24" r="3" class="fill-emerald-mark" />
+                </svg>
+                <span class="font-display text-base font-bold tracking-[-0.025em] text-text-primary">TaskFlow</span>
+            </a>
+            <a asp-controller="Dashboard"
+               asp-action="Index"
+               class="inline-flex min-h-11 items-center rounded-md px-3 text-[13px] font-semibold text-brand no-underline hover:bg-brand-soft-bg">
+                Back to Dashboard
+            </a>
+        </div>
+    </header>
+
+    <main id="main-content" tabindex="-1" class="flex flex-1 items-center justify-center p-4 md:p-8">
+        @RenderBody()
+    </main>
+
+    <script src="~/js/dashboard.js" asp-append-version="true" defer></script>
+</body>
+</html>

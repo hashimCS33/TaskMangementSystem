@@ -1,0 +1,30 @@
+@using TaskManagementSystem.Web.Controllers
+@model ErrorViewModel
+@{
+    ViewData["Title"] = "500 — Unexpected Error";
+}
+
+<section class="mx-auto my-6 flex w-full max-w-[480px] flex-col items-center rounded-lg border border-border-default bg-surface p-7 text-center shadow-card"
+         aria-label="System error">
+    <div class="inline-flex h-16 w-16 items-center justify-center rounded-full border border-crimson-border bg-crimson-bg text-crimson-solid" aria-hidden="true">
+        <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="7.86 2 16.14 2 22 7.86 22 16.14 16.14 22 7.86 22 2 16.14 2 7.86 7.86 2" />
+            <line x1="12" y1="8" x2="12" y2="12" />
+            <line x1="12" y1="16" x2="12.01" y2="16" />
+        </svg>
+    </div>
+    <h2 class="mt-4 font-display text-xl font-bold tracking-[-0.02em] text-text-primary">@Model.Heading</h2>
+    <p class="mt-2 text-sm text-text-secondary">@Model.Message</p>
+    <div class="mt-6 flex flex-wrap justify-center gap-2.5">
+        <a asp-controller="Error"
+           asp-action="ServerError"
+           class="inline-flex min-h-11 items-center justify-center rounded-md border border-border-strong bg-surface px-4 text-sm font-semibold text-text-primary no-underline transition-colors hover:bg-subtle">
+            Try Again
+        </a>
+        <a asp-controller="Dashboard"
+           asp-action="Index"
+           class="inline-flex min-h-11 items-center justify-center rounded-md bg-brand px-5 text-sm font-semibold text-surface no-underline transition-colors hover:bg-brand-hover">
+            Return to Dashboard
+        </a>
+    </div>
+</section>

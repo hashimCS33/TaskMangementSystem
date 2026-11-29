@@ -1,0 +1,14 @@
+{
+  "name": "taskmanagementsystem-web",
+  "version": "1.0.0",
+  "private": true,
+  "description": "TaskFlow ASP.NET Core MVC Tailwind CSS v4 asset pipeline",
+  "scripts": {
+    "css:build": "tailwindcss -i Styles/app.css -o wwwroot/css/app.css --minify",
+    "css:watch": "tailwindcss -i Styles/app.css -o wwwroot/css/app.css --watch"
+  },
+  "devDependencies": {
+    "@tailwindcss/cli": "4.3.5",
+    "tailwindcss": "4.3.5"
+  }
+}

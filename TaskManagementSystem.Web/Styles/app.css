@@ -1,0 +1,223 @@
+@import "tailwindcss";
+@source "../Views/**/*.cshtml";
+
+@theme {
+  /* Architectural Paper-Stone & Aegean-Ink Design System (v3 Frozen) */
+  --color-canvas: #F7F7F4;
+  --color-surface: #FFFFFF;
+  --color-subtle: #F0EFEA;
+  --color-muted: #E8E7E1;
+  --color-row-hover: #F9F9F6;
+  --color-todo-bar: #B8B7AE;
+  --color-todo-dot: #9C9B92;
+
+  /* Obsidian-Ink Navigation Rail */
+  --color-sidebar: #12141A;
+  --color-sidebar-elevated: #1C1F28;
+  --color-sidebar-badge: #252936;
+  --color-border-sidebar: #2A2E3B;
+
+  /* Borders */
+  --color-border-default: #E4E4E0;
+  --color-border-strong: #C7C6BE;
+  --color-border-input: #8F8E86;
+
+  /* Typography Ink (WCAG 2.2 AA/AAA) */
+  --color-text-primary: #14161D;
+  --color-text-secondary: #434753;
+  --color-text-muted: #525663;
+  --color-on-dark: #F4F4F1;
+  --color-on-dark-muted: #B4B8C5;
+
+  /* Deep Aegean Primary Accent */
+  --color-brand: #0F4C81;
+  --color-brand-hover: #0B3A63;
+  --color-brand-active: #082D4D;
+  --color-brand-soft-bg: #E3EFF9;
+  --color-brand-soft-text: #082D4D;
+  --color-brand-soft-border: #9BC2E2;
+  --color-brand-mark-bar: #93C5FD;
+  --color-sidebar-accent: #4D9DE0;
+  --color-focus-ring: #0F4C81;
+  --color-focus-ring-dark: #7CC4FA;
+
+  /* Signal Emerald (Completion & Health) */
+  --color-emerald-solid: #0F766E;
+  --color-emerald-mark: #2DD4BF;
+  --color-emerald-bg: #EBF7F5;
+  --color-emerald-text: #0B524C;
+  --color-emerald-border: #A7DAD4;
+
+  /* Amber (High Priority) */
+  --color-amber-bg: #FDF5E6;
+  --color-amber-text: #7C4305;
+  --color-amber-border: #E8C98E;
+
+  /* Crimson-Brick (Critical / Overdue / Error / Danger) */
+  --color-crimson-solid: #B91C1C;
+  --color-crimson-hover: #991B1B;
+  --color-crimson-bg: #FDF0F0;
+  --color-crimson-row: #FEF7F7;
+  --color-crimson-row-hover: #FBECEC;
+  --color-crimson-text: #8F1515;
+  --color-crimson-border: #F0B8B8;
+
+  /* Neutral Badge */
+  --color-neutral-bg: #EAE9E2;
+  --color-neutral-text: #262932;
+  --color-neutral-border: #BDBCB3;
+
+  /* Zero-CDN Architectural Font Stacks */
+  --font-display: "Segoe UI Variable Display", "SF Pro Display", "Segoe UI", -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+  --font-sans: "Segoe UI Variable Text", "SF Pro Text", "Segoe UI", -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+  --font-mono: "Cascadia Mono", "JetBrains Mono", "SFMono-Regular", ui-monospace, Consolas, monospace;
+
+  /* Radii */
+  --radius-sm: 6px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+
+  /* Elevation Shadows */
+  --shadow-card: 0 1px 2px rgba(18, 20, 26, 0.04);
+  --shadow-modal: 0 24px 48px -12px rgba(18, 20, 26, 0.24), 0 8px 16px -6px rgba(18, 20, 26, 0.12);
+}
+
+@layer base {
+  html,
+  body {
+    background-color: var(--color-canvas);
+    color: var(--color-text-primary);
+    font-family: var(--font-sans);
+    font-size: 14px;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+    overflow-x: clip;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-focus-ring);
+    outline-offset: 2px;
+  }
+
+  .tf-sidebar :focus-visible {
+    outline: 2px solid var(--color-focus-ring-dark);
+    outline-offset: 2px;
+  }
+}
+
+@layer components {
+  /* Skip Link */
+  .skip-link {
+    position: absolute;
+    left: -9999px;
+    top: 8px;
+    z-index: 1000;
+    background-color: var(--color-brand);
+    color: var(--color-surface);
+    padding: 10px 16px;
+    border-radius: var(--radius-md);
+    font-weight: 600;
+    font-size: 14px;
+    text-decoration: none;
+  }
+
+  .skip-link:focus {
+    left: 12px;
+    outline: 2px solid var(--color-focus-ring);
+    outline-offset: 2px;
+  }
+
+  /* Active Sidebar Indicator */
+  .tf-nav-link {
+    position: relative;
+  }
+
+  .tf-nav-link[aria-current="page"] {
+    background-color: var(--color-sidebar-elevated);
+    color: var(--color-on-dark);
+    font-weight: 600;
+  }
+
+  .tf-nav-link[aria-current="page"]::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 8px;
+    bottom: 8px;
+    width: 3px;
+    border-radius: 0 3px 3px 0;
+    background-color: var(--color-sidebar-accent);
+  }
+
+  /* Off-Canvas Mobile & Tablet Drawer */
+  .tf-drawer-backdrop {
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.2s ease, visibility 0.2s ease;
+  }
+
+  .tf-drawer-backdrop.is-open {
+    opacity: 1;
+    visibility: visible;
+  }
+
+  .tf-sidebar {
+    transform: translateX(-100%);
+    visibility: hidden;
+    transition: transform 0.22s ease, visibility 0.22s ease;
+  }
+
+  .tf-sidebar.is-open {
+    transform: translateX(0);
+    visibility: visible;
+    transition: transform 0.22s ease, visibility 0s;
+  }
+
+  @media (min-width: 1280px) {
+    .tf-sidebar {
+      transform: none;
+      visibility: visible;
+    }
+  }
+
+  /* Native Dialog Backdrop */
+  dialog.tf-dialog {
+    margin: auto;
+    padding: 0;
+  }
+
+  dialog.tf-dialog::backdrop {
+    background-color: rgba(18, 20, 26, 0.56);
+  }
+
+  /* Overdue Table Row Left Accent Bar */
+  .tf-row-overdue td:first-child {
+    box-shadow: inset 3px 0 0 var(--color-crimson-solid);
+  }
+
+  /* Skeleton Shimmer */
+  @keyframes tf-pulse-shimmer {
+    0%, 100% {
+      opacity: 1;
+    }
+    50% {
+      opacity: 0.45;
+    }
+  }
+
+  .tf-skel {
+    background-color: var(--color-muted);
+    border-radius: var(--radius-sm);
+    animation: tf-pulse-shimmer 1.4s ease-in-out infinite;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+}

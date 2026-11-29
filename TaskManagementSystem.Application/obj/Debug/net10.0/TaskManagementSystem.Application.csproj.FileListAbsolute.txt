@@ -1,0 +1,15 @@
+C:\Users\hashiem\Desktop\TaskManagementSystem\src\TaskManagementSystem.Application\bin\Debug\net10.0\TaskManagementSystem.Application.deps.json
+C:\Users\hashiem\Desktop\TaskManagementSystem\src\TaskManagementSystem.Application\bin\Debug\net10.0\TaskManagementSystem.Application.dll
+C:\Users\hashiem\Desktop\TaskManagementSystem\src\TaskManagementSystem.Application\bin\Debug\net10.0\TaskManagementSystem.Application.pdb
+C:\Users\hashiem\Desktop\TaskManagementSystem\src\TaskManagementSystem.Application\bin\Debug\net10.0\TaskManagementSystem.Domain.dll
+C:\Users\hashiem\Desktop\TaskManagementSystem\src\TaskManagementSystem.Application\bin\Debug\net10.0\TaskManagementSystem.Domain.pdb
+C:\Users\hashiem\Desktop\TaskManagementSystem\src\TaskManagementSystem.Application\obj\Debug\net10.0\TaskManagementSystem.Application.csproj.AssemblyReference.cache
+C:\Users\hashiem\Desktop\TaskManagementSystem\src\TaskManagementSystem.Application\obj\Debug\net10.0\TaskManagementSystem.Application.GeneratedMSBuildEditorConfig.editorconfig
+C:\Users\hashiem\Desktop\TaskManagementSystem\src\TaskManagementSystem.Application\obj\Debug\net10.0\TaskManagementSystem.Application.AssemblyInfoInputs.cache
+C:\Users\hashiem\Desktop\TaskManagementSystem\src\TaskManagementSystem.Application\obj\Debug\net10.0\TaskManagementSystem.Application.AssemblyInfo.cs
+C:\Users\hashiem\Desktop\TaskManagementSystem\src\TaskManagementSystem.Application\obj\Debug\net10.0\TaskManagementSystem.Application.csproj.CoreCompileInputs.cache
+C:\Users\hashiem\Desktop\TaskManagementSystem\src\TaskManagementSystem.Application\obj\Debug\net10.0\TaskMana.0F84D606.Up2Date
+C:\Users\hashiem\Desktop\TaskManagementSystem\src\TaskManagementSystem.Application\obj\Debug\net10.0\TaskManagementSystem.Application.dll
+C:\Users\hashiem\Desktop\TaskManagementSystem\src\TaskManagementSystem.Application\obj\Debug\net10.0\refint\TaskManagementSystem.Application.dll
+C:\Users\hashiem\Desktop\TaskManagementSystem\src\TaskManagementSystem.Application\obj\Debug\net10.0\TaskManagementSystem.Application.pdb
+C:\Users\hashiem\Desktop\TaskManagementSystem\src\TaskManagementSystem.Application\obj\Debug\net10.0\ref\TaskManagementSystem.Application.dll
