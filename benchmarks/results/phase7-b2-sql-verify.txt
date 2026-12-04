@@ -1,0 +1,5 @@
+B2_BEFORE_SQL | Code=TSK-109 | Status=0 | SqlStamp=D30F8B5E-D8AD-44B3-A196-79CE1DAD2910 | HtmlStamp=d30f8b5e-d8ad-44b3-a196-79ce1dad2910 | TypedGuidMatchesPreTest=true | UpdatedAtUtc=2026-12-04T04:16:28.9587953
+B2_RUN_RESULT | VU=10 | Reqs=200 | Succeeded=0 | Conflicts=200 | Errors=0 | Status=[HTTP_302=200] | Rps=1097.68 | P50=7.48ms | P95=19.16ms | P99=39.21ms | Max=40.92ms
+B2_AFTER_SQL  | Code=TSK-109 | Status=0 | SqlStamp=D30F8B5E-D8AD-44B3-A196-79CE1DAD2910 | UpdatedAtUtc=2026-12-04T04:16:28.9587953
+B2_SQL_TYPED_EQUALITY_VERIFIED | TypedGuidEqual=true | StatusUnchanged=true | UpdatedAtUnchanged=true
+CLEANUP | Deleted temporary target task TSK-109 (cleaned=true)

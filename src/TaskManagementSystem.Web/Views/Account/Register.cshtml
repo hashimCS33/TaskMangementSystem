@@ -1,0 +1,139 @@
+@using TaskManagementSystem.Web.Models
+@model RegisterViewModel
+@{
+    Layout = "_AuthLayout";
+    ViewData["Title"] = "Create Account";
+    var isLoading = Model.ViewState == "loading";
+    var nameInvalid = ViewData.ModelState.TryGetValue(nameof(Model.FullName), out var nS) && nS.Errors.Count > 0;
+    var emailInvalid = ViewData.ModelState.TryGetValue(nameof(Model.Email), out var eS) && eS.Errors.Count > 0;
+    var passInvalid = ViewData.ModelState.TryGetValue(nameof(Model.Password), out var pS) && pS.Errors.Count > 0;
+    var confirmInvalid = ViewData.ModelState.TryGetValue(nameof(Model.ConfirmPassword), out var cS) && cS.Errors.Count > 0;
+
+    var pwd = Model.Password ?? string.Empty;
+    var hasLen = pwd.Length >= 8;
+    var hasUpper = pwd.Any(char.IsUpper);
+    var hasLower = pwd.Any(char.IsLower);
+    var hasDigit = pwd.Any(char.IsDigit);
+}
+
+<section class="w-full max-w-[460px] rounded-lg border border-border-default border-t-[3px] border-t-brand bg-surface p-6 shadow-card md:p-7"
+         aria-label="Create account form">
+    <p class="text-xs font-semibold tracking-[0.02em] text-brand">Self-Registration · User Role</p>
+    <h1 class="mt-1 font-display text-[22px] font-bold leading-tight tracking-[-0.025em] text-text-primary">
+        Create your TaskFlow account
+    </h1>
+    <p class="mt-1.5 text-sm text-text-secondary">
+        New accounts receive the standard User role and sign in immediately.
+    </p>
+
+    @if (!ViewData.ModelState.IsValid)
+    {
+        <div role="alert"
+             class="mt-4 rounded-md border border-crimson-border border-l-4 border-l-crimson-solid bg-crimson-bg p-3.5 text-[13px] font-medium text-crimson-text">
+            Please review the highlighted fields below before creating your account.
+        </div>
+    }
+
+    <form method="post" asp-controller="Account" asp-action="Register" class="mt-5 flex flex-col gap-4" novalidate>
+        @Html.AntiForgeryToken()
+
+        <div class="flex flex-col gap-1.5">
+            <label asp-for="FullName" class="text-[13px] font-semibold text-text-primary">
+                Full Name <span class="text-crimson-text" aria-hidden="true">*</span>
+            </label>
+            <input asp-for="FullName"
+                   type="text"
+                   autocomplete="name"
+                   placeholder="e.g., Nadia Kareem"
+                   disabled="@isLoading"
+                   aria-invalid="@(nameInvalid ? "true" : null)"
+                   aria-describedby="@(nameInvalid ? "reg-name-err" : null)"
+                   class="h-11 w-full rounded-md border @(nameInvalid ? "border-crimson-solid" : "border-border-input") bg-surface px-3 text-sm text-text-primary placeholder:text-text-muted disabled:bg-subtle" />
+            <span id="reg-name-err" asp-validation-for="FullName" class="text-xs font-semibold text-crimson-text"></span>
+        </div>
+
+        <div class="flex flex-col gap-1.5">
+            <label asp-for="Email" class="text-[13px] font-semibold text-text-primary">
+                Work Email <span class="text-crimson-text" aria-hidden="true">*</span>
+            </label>
+            <input asp-for="Email"
+                   type="email"
+                   autocomplete="email"
+                   placeholder="name@taskflow.io"
+                   disabled="@isLoading"
+                   aria-invalid="@(emailInvalid ? "true" : null)"
+                   aria-describedby="@(emailInvalid ? "reg-email-err" : null)"
+                   class="h-11 w-full rounded-md border @(emailInvalid ? "border-crimson-solid" : "border-border-input") bg-surface px-3 text-sm text-text-primary placeholder:text-text-muted disabled:bg-subtle" />
+            <span id="reg-email-err" asp-validation-for="Email" class="text-xs font-semibold text-crimson-text"></span>
+        </div>
+
+        <div class="flex flex-col gap-1.5">
+            <label asp-for="Password" class="text-[13px] font-semibold text-text-primary">
+                Password <span class="text-crimson-text" aria-hidden="true">*</span>
+            </label>
+            <div class="relative">
+                <input asp-for="Password"
+                       id="reg-password"
+                       type="password"
+                       autocomplete="new-password"
+                       placeholder="At least 8 characters"
+                       disabled="@isLoading"
+                       aria-invalid="@(passInvalid ? "true" : null)"
+                       aria-describedby="reg-pwd-rules @(passInvalid ? "reg-pass-err" : "")"
+                       class="h-11 w-full rounded-md border @(passInvalid ? "border-crimson-solid" : "border-border-input") bg-surface pr-16 pl-3 text-sm text-text-primary placeholder:text-text-muted disabled:bg-subtle" />
+                <button type="button"
+                        data-toggle-password="reg-password"
+                        class="absolute top-1/2 right-1.5 inline-flex min-h-9 -translate-y-1/2 cursor-pointer items-center rounded-sm px-2.5 text-xs font-semibold text-brand hover:bg-brand-soft-bg">
+                    Show
+                </button>
+            </div>
+            <span id="reg-pass-err" asp-validation-for="Password" class="text-xs font-semibold text-crimson-text"></span>
+
+            <!-- WCAG 1.4.1 Distinct Check / Cross Icons -->
+            <ul id="reg-pwd-rules" class="mt-1 grid grid-cols-1 gap-1.5 rounded-md border border-border-default bg-subtle p-3 text-xs sm:grid-cols-2">
+                <li data-pwd-rule="len" class="flex items-center gap-1.5 font-semibold @(hasLen ? "text-emerald-text" : (passInvalid ? "text-crimson-text" : "text-text-secondary"))">
+                    <span class="font-mono" aria-hidden="true">@(hasLen ? "✓" : "✕")</span>
+                    <span>Min 8 characters</span>
+                </li>
+                <li data-pwd-rule="upper" class="flex items-center gap-1.5 font-semibold @(hasUpper ? "text-emerald-text" : (passInvalid ? "text-crimson-text" : "text-text-secondary"))">
+                    <span class="font-mono" aria-hidden="true">@(hasUpper ? "✓" : "✕")</span>
+                    <span>Uppercase letter</span>
+                </li>
+                <li data-pwd-rule="lower" class="flex items-center gap-1.5 font-semibold @(hasLower ? "text-emerald-text" : (passInvalid ? "text-crimson-text" : "text-text-secondary"))">
+                    <span class="font-mono" aria-hidden="true">@(hasLower ? "✓" : "✕")</span>
+                    <span>Lowercase letter</span>
+                </li>
+                <li data-pwd-rule="digit" class="flex items-center gap-1.5 font-semibold @(hasDigit ? "text-emerald-text" : (passInvalid ? "text-crimson-text" : "text-text-secondary"))">
+                    <span class="font-mono" aria-hidden="true">@(hasDigit ? "✓" : "✕")</span>
+                    <span>At least one number</span>
+                </li>
+            </ul>
+        </div>
+
+        <div class="flex flex-col gap-1.5">
+            <label asp-for="ConfirmPassword" class="text-[13px] font-semibold text-text-primary">
+                Confirm Password <span class="text-crimson-text" aria-hidden="true">*</span>
+            </label>
+            <input asp-for="ConfirmPassword"
+                   type="password"
+                   autocomplete="new-password"
+                   placeholder="Re-enter your password"
+                   disabled="@isLoading"
+                   aria-invalid="@(confirmInvalid ? "true" : null)"
+                   aria-describedby="@(confirmInvalid ? "reg-confirm-err" : null)"
+                   class="h-11 w-full rounded-md border @(confirmInvalid ? "border-crimson-solid" : "border-border-input") bg-surface px-3 text-sm text-text-primary placeholder:text-text-muted disabled:bg-subtle" />
+            <span id="reg-confirm-err" asp-validation-for="ConfirmPassword" class="text-xs font-semibold text-crimson-text"></span>
+        </div>
+
+        <button type="submit"
+                disabled="@isLoading"
+                class="mt-1 inline-flex min-h-11 w-full cursor-pointer items-center justify-center rounded-md bg-brand px-4 text-sm font-semibold text-surface transition-colors hover:bg-brand-hover active:bg-brand-active disabled:cursor-not-allowed disabled:opacity-75">
+            @(isLoading ? "Creating account..." : "Create Account")
+        </button>
+    </form>
+
+    <p class="mt-5 border-t border-border-default pt-4 text-center text-[13px] text-text-secondary">
+        Already have an account?
+        <a asp-controller="Account" asp-action="Login" class="font-semibold text-brand underline hover:text-brand-hover">Sign in</a>
+    </p>
+</section>

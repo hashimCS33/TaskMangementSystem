@@ -1,0 +1,52 @@
+# .NET Build Outputs
+bin/
+obj/
+out/
+*.dll
+*.exe
+*.pdb
+*.cache
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+
+# Visual Studio & IDE
+.vs/
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# Node / Tailwind / Playwright
+node_modules/
+npm-debug.log*
+playwright-report/
+test-results/
+
+# Secrets, Credentials & Sensitive Local Data
+secrets.json
+.env
+.env.*
+appsettings.Local.json
+appsettings.*.local.json
+*.pfx
+*.key
+*.pem
+*.cer
+*_cookies.txt
+verify_*.txt
+live_sec_*.txt
+
+# SQL Server LocalDB & Backups
+*.mdf
+*.ldf
+*.ndf
+*.bak
+
+# Logs & Temporary Files
+*.log
+*.tmp
+TestResults/
+coverage/
