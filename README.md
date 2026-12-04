@@ -18,7 +18,7 @@ TaskManagementSystem.sln
 │   └── TaskManagementSystem.Web/             # ASP.NET Core MVC Controllers, Razor Views, Tailwind CSS v4
 ├── tests/
 │   ├── TaskManagementSystem.UnitTests/       # 18 xUnit tests (all 10 slices + domain)
-│   ├── TaskManagementSystem.IntegrationTests/# 20 xUnit + WebApplicationFactory tests on real SQL Server
+│   ├── TaskManagementSystem.IntegrationTests/# 21 xUnit + WebApplicationFactory tests on real SQL Server
 │   └── e2e/
 │       └── phase7-e2e.mjs                    # 15 Playwright real-browser E2E + SQL Server DB checks
 ├── benchmarks/
@@ -49,7 +49,8 @@ TaskManagementSystem.sln
 
 ## Reproduction Instructions
 
-### 1. Configure Local Bootstrap Admin (via `dotnet user-secrets` — never commit secrets)
+### 1. Configure Local Bootstrap Admin (via `dotnet user-secrets` — never commit production secrets)
+> **Note:** The credentials below are **TEST-ONLY synthetic local development credentials** — never use them in production. All test/benchmark scripts support `TASKFLOW_*` environment variable overrides.
 ```powershell
 cd src/TaskManagementSystem.Web
 dotnet user-secrets init
@@ -69,7 +70,7 @@ dotnet ef database update --project src/TaskManagementSystem.Infrastructure --st
 dotnet build TaskManagementSystem.sln
 dotnet test TaskManagementSystem.sln --verbosity minimal
 ```
-Expected result: **0 Warnings, 0 Errors**; **38 Passed, 0 Failed, 0 Skipped** (`18` Unit + `20` Integration).
+Expected result: **0 Warnings, 0 Errors**; **39 Passed, 0 Failed, 0 Skipped** (`18` Unit + `21` Integration).
 
 ### 4. Security Dependency Scans
 ```powershell
@@ -93,21 +94,28 @@ dotnet run --project src/TaskManagementSystem.Web --launch-profile https
 - **HTTPS:** `https://localhost:7290`
 - **HTTP:** `http://localhost:5038`
 
-### 7. Run Real-Browser Playwright E2E Tests
-With the HTTPS server running on `https://localhost:7290` (and Playwright installed):
+### 7. Run Real-Browser Playwright E2E Tests (Reproducible From a Fresh Clone)
+With the HTTPS server running on `https://localhost:7290`, install Playwright on demand (without modifying the app's lockfile) or point `NODE_PATH` to an existing Playwright installation, then run:
 ```powershell
+npm install --no-save playwright
+npx playwright install chromium
 node tests/e2e/phase7-e2e.mjs
 ```
 Expected result: **15/15 PASSED** with `0` console page errors, `0` CSP violations, and live SQL Server DB mutation checks.
 
-### 8. Reproduce Performance, 10,000-Task Scalability, B2 Concurrency SQL & 15-Minute Soak Tests
+### 8. Reproduce Performance, 10,000-Task Scalability, SQL Timing, Concurrency Race & 15-Minute Soak Tests
+All benchmark scripts resolve paths relative to the repository root (zero machine-specific paths):
 - **500-task Before/After Load Benchmark:** `powershell -ExecutionPolicy Bypass -File benchmarks/scripts/perf-baseline.ps1`
 - **2,500-task Scalability & SQL Execution Plans (`SHOWPLAN_TEXT`):** `powershell -ExecutionPolicy Bypass -File benchmarks/scripts/perf-scale-and-plan.ps1`
+- **10,000-task Pure SQL Query Timing vs. `NFR-SCAL-01` `100 ms` Target (isolated DB):**
+  `node benchmarks/scripts/phase7-sql-10k-timing.mjs`
 - **10,000-task Scalability (`NFR-SCAL-01`), Split `UpdateStatus` & 15-Minute Populated Soak (isolated DB):**
   `node benchmarks/scripts/phase7-final-10k-soak.mjs`
-- **Targeted B2 Typed-GUID & Direct SQL Status/Stamp Verification:**
+- **2-Way Same-Valid-Stamp Concurrency Race + Direct SQL Verification:**
+  `node benchmarks/scripts/phase7-concurrency-race-verify.mjs`
+- **Targeted B2 Stale-Stamp Typed-GUID & Direct SQL Verification:**
   `node benchmarks/scripts/phase7-b2-verify.mjs`
-- **Raw Saved Outputs:** See `benchmarks/results/final-10k-soak-results.txt` and `benchmarks/results/phase7-b2-sql-verify.txt`.
+- **Raw Saved Outputs:** See `benchmarks/results/final-10k-soak-results.txt`, `benchmarks/results/phase7-b2-sql-verify.txt`, `benchmarks/results/phase7-concurrency-race-verify.txt`, and `benchmarks/results/phase7-sql-10k-timing.txt`.
 
 ---
 

@@ -1,14 +1,21 @@
-$ErrorActionPreference = 'Stop'
+﻿$ErrorActionPreference = 'Stop'
+# Repo-relative paths — 100% reproducible from any fresh clone (zero machine-specific paths)
+$repoRoot = (Resolve-Path (Join-Path $PSScriptRoot '..\..')).Path
+$sqlServer = if ($env:TASKFLOW_SQL_SERVER) { $env:TASKFLOW_SQL_SERVER } else { '(localdb)\mssqllocaldb' }
 $dbName = 'TaskManagementSystemPerfBench'
-$connStr = "Server=(localdb)\mssqllocaldb;Database=$dbName;Trusted_Connection=True;MultipleActiveResultSets=true;TrustServerCertificate=True"
-$webProj = 'C:\Users\hashiem\Desktop\TaskManagementSystem\src\TaskManagementSystem.Web'
-$infraProj = 'C:\Users\hashiem\Desktop\TaskManagementSystem\src\TaskManagementSystem.Infrastructure'
+$connStr = "Server=$sqlServer;Database=$dbName;Trusted_Connection=True;MultipleActiveResultSets=true;TrustServerCertificate=True"
+$webProj = Join-Path $repoRoot 'src\TaskManagementSystem.Web'
+$infraProj = Join-Path $repoRoot 'src\TaskManagementSystem.Infrastructure'
+$tempDir = [System.IO.Path]::GetTempPath()
+$outLog = Join-Path $tempDir 'taskflow_bench_out.log'
+$errLog = Join-Path $tempDir 'taskflow_bench_err.log'
 $port = 5411
 $baseUrl = "http://127.0.0.1:$port"
 
 # 0. Drop if leftover & apply real EF Core migrations to isolated benchmark DB
-sqlcmd -S '(localdb)\mssqllocaldb' -d master -Q "IF DB_ID('$dbName') IS NOT NULL BEGIN ALTER DATABASE [$dbName] SET SINGLE_USER WITH ROLLBACK IMMEDIATE; DROP DATABASE [$dbName]; END" | Out-Null
+sqlcmd -I -l 30 -S $sqlServer -d master -Q "IF DB_ID('$dbName') IS NOT NULL BEGIN ALTER DATABASE [$dbName] SET SINGLE_USER WITH ROLLBACK IMMEDIATE; DROP DATABASE [$dbName]; END" | Out-Null
 
+# TEST-ONLY SYNTHETIC ISOLATED BENCHMARK CREDENTIALS — NEVER USE IN PRODUCTION
 $env:ConnectionStrings__DefaultConnection = $connStr
 $env:SeedAdmin__FullName = 'Bench Admin'
 $env:SeedAdmin__Email = 'benchadmin@taskflow.io'
@@ -17,12 +24,12 @@ $env:RateLimiting__AuthPermitLimit = '1000'
 
 dotnet ef database update --project $infraProj --startup-project $webProj --no-build | Out-Null
 
-# Start isolated web instance once briefly to seed roles + benchadmin, or keep it running
+# Start isolated web instance
 $proc = Start-Process -FilePath 'dotnet' `
     -ArgumentList "run --project `"$webProj`" --no-build --urls $baseUrl" `
     -PassThru -NoNewWindow `
-    -RedirectStandardOutput 'C:\Users\hashiem\Desktop\TaskManagementSystem\bench_out.log' `
-    -RedirectStandardError 'C:\Users\hashiem\Desktop\TaskManagementSystem\bench_err.log'
+    -RedirectStandardOutput $outLog `
+    -RedirectStandardError $errLog
 
 try {
     $ready = $false
@@ -64,7 +71,7 @@ SELECT COUNT(*) AS TotalTasks FROM [dbo].[Tasks];
     sqlcmd -S '(localdb)\mssqllocaldb' -d $dbName -Q $seedSql
 
     Write-Output "`n=== SQL EXECUTION PLAN & STATISTICS IO EVIDENCE (2,500 TASKS) ==="
-    $planFile = 'C:\Users\hashiem\.gemini\antigravity\brain\0127361a-e1d2-4e99-b919-1d9aec1e8dae\scratch\showplan.sql'
+    $planFile = Join-Path $tempDir 'taskflow_showplan.sql'
     @"
 SET SHOWPLAN_TEXT ON;
 GO
@@ -243,7 +250,7 @@ public static class ScaleRunner
 }
 finally {
     if ($proc -and -not $proc.HasExited) { Stop-Process -Id $proc.Id -Force }
-    Remove-Item 'C:\Users\hashiem\Desktop\TaskManagementSystem\bench_out.log','C:\Users\hashiem\Desktop\TaskManagementSystem\bench_err.log' -Force -ErrorAction SilentlyContinue
+    Remove-Item $outLog, $errLog -Force -ErrorAction SilentlyContinue
     sqlcmd -S '(localdb)\mssqllocaldb' -d master -Q "IF DB_ID('$dbName') IS NOT NULL BEGIN ALTER DATABASE [$dbName] SET SINGLE_USER WITH ROLLBACK IMMEDIATE; DROP DATABASE [$dbName]; END" | Out-Null
     Write-Output "CLEANUP: Dropped isolated benchmark database $dbName."
 }

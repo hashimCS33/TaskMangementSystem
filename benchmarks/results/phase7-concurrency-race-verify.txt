@@ -1,0 +1,5 @@
+RACE_BEFORE_SQL | Code=TSK-110 | Status=0 | SqlStamp=F9FC5ED5-B4EE-454C-9303-977D0A032213 | SessionAStamp=f9fc5ed5-b4ee-454c-9303-977d0a032213 | SessionBStamp=f9fc5ed5-b4ee-454c-9303-977d0a032213 | BothMatchSqlTypedGuid=true | UpdatedAtUtc=2026-12-04T04:44:10.2577965
+RACE_RESULT | ReqA=[HTTP_302 /Tasks/Details/TSK-110?conflict=true] | ReqB=[HTTP_302 /Tasks/Details/TSK-110?updated=status] | Succeeded=1 | Conflicts=1 | Errors=0
+RACE_AFTER_SQL  | Code=TSK-110 | Status=2 (expected=2) | SqlStamp=A3876D8E-59F8-4BA4-83DF-7B737B7F4B9F | UpdatedAtUtc=2026-12-04T04:44:10.9308324
+RACE_SQL_VERIFIED | ExactlyOneWriteAndOneConflict=true | SqlTypedStampRegeneratedAndWinnerMatched=true
+CLEANUP | Deleted temporary race target task TSK-110

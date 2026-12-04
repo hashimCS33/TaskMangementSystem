@@ -1,19 +1,33 @@
 import { createRequire } from 'module';
 import { execSync } from 'child_process';
 
+// Resolve Playwright cleanly from standard Node module resolution (local node_modules or NODE_PATH).
+// From a fresh clone: npm install --no-save playwright && npx playwright install chromium
 const require = createRequire(import.meta.url);
-const { chromium } = require('C:/Users/hashiem/Desktop/CodeVerse-Sandbox/playwright-lab/node_modules/playwright');
+let chromium;
+try {
+    ({ chromium } = require('playwright'));
+} catch {
+    console.error('Playwright not found. From a fresh clone, run: npm install --no-save playwright && npx playwright install chromium (or set NODE_PATH to an existing Playwright node_modules directory).');
+    process.exit(1);
+}
 
-const BASE_URL = 'https://localhost:7290';
+// TEST-ONLY SYNTHETIC LOCAL CREDENTIALS — NEVER USE IN PRODUCTION (override via environment variables)
+const BASE_URL = process.env.TASKFLOW_BASE_URL || 'https://localhost:7290';
+const SQL_SERVER = process.env.TASKFLOW_SQL_SERVER || '(localdb)\\mssqllocaldb';
+const DB_NAME = process.env.TASKFLOW_DB_NAME || 'TaskManagementSystemDb';
+const TEST_ADMIN_EMAIL = process.env.TASKFLOW_TEST_ADMIN_EMAIL || 'admin@taskflow.io';
+const TEST_ADMIN_PASS = process.env.TASKFLOW_TEST_ADMIN_PASSWORD || 'AdminPass123!';
+const TEST_USER_EMAIL = process.env.TASKFLOW_TEST_USER_EMAIL || 'user@taskflow.io';
 const TEST_EMAIL = `e2e-${Date.now()}@taskflow.io`;
-const TEST_PASS = 'E2ePass123!';
+const TEST_PASS = 'E2ePass123!'; // TEST-ONLY ephemeral synthetic password
 const results = [];
 const pageErrors = [];
 const cspErrors = [];
 
 function sqlScalar(query) {
     const out = execSync(
-        `sqlcmd -S "(localdb)\\mssqllocaldb" -d TaskManagementSystemDb -h -1 -W -Q "SET NOCOUNT ON; ${query.replace(/"/g, '\\"')}"`,
+        `sqlcmd -I -l 30 -S "${SQL_SERVER}" -d "${DB_NAME}" -h -1 -W -Q "SET NOCOUNT ON; ${query.replace(/"/g, '\\"')}"`,
         { encoding: 'utf8' }
     );
     return out.split(/\r?\n/).map(l => l.trim()).filter(Boolean)[0] ?? '';
@@ -45,7 +59,7 @@ try {
     record('01. Unauthenticated redirect to Login', page.url().includes('/Account/Login'), page.url());
 
     // 2. Login Show/Hide password & invalid credentials alert
-    await page.fill('#Email', 'admin@taskflow.io');
+    await page.fill('#Email', TEST_ADMIN_EMAIL);
     await page.fill('#login-password', 'WrongPass999!');
     await page.click('[data-toggle-password="login-password"]');
     const shownType = await page.getAttribute('#login-password', 'type');
@@ -149,8 +163,8 @@ try {
     record('10. Sign Out invalidates session', page.url().includes('/Account/Login'), page.url());
 
     // 11. Admin Login & Full Workspace Scope
-    await page.fill('#Email', 'admin@taskflow.io');
-    await page.fill('#login-password', 'AdminPass123!');
+    await page.fill('#Email', TEST_ADMIN_EMAIL);
+    await page.fill('#login-password', TEST_ADMIN_PASS);
     await page.click('button[type="submit"]');
     await page.waitForURL(url => url.pathname === '/');
     const adminScope = await page.textContent('main');
@@ -158,8 +172,8 @@ try {
     record('11. Admin Login & All-Workspace Scope', adminScope.includes('Scope: All Workspace Tasks') && hasAssigneeFilter === 1, 'Assignee filter visible');
 
     // 12. Admin Create Task assigned to Standard User & Quick Reassign + DB check
-    const userId = sqlScalar(`SELECT Id FROM AspNetUsers WHERE Email='user@taskflow.io'`);
-    const adminId = sqlScalar(`SELECT Id FROM AspNetUsers WHERE Email='admin@taskflow.io'`);
+    const userId = sqlScalar(`SELECT Id FROM AspNetUsers WHERE Email='${TEST_USER_EMAIL}'`);
+    const adminId = sqlScalar(`SELECT Id FROM AspNetUsers WHERE Email='${TEST_ADMIN_EMAIL}'`);
     await page.click('header a:has-text("New Task")');
     await page.waitForURL(url => url.pathname === '/Tasks/Create');
     await page.fill('#Title', 'E2E Admin Reassign Task');

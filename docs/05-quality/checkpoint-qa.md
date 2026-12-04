@@ -24,3 +24,16 @@
   - **`127,577` HTTP `200`, `0` errors (`0.0000%`), `141.75 req/s`**, P50 `33.44 ms`, P95 `74.99 ms`, P99 `91.10 ms`, Max `453.00 ms`.
   - Memory remained bounded with normal GC oscillation during the 15-minute window: Working Set `213.29 → 194.06 MB` (range `187.31–222.36 MB`), Private Memory `119.63 → 90.57 MB` (range `84.71–123.56 MB`), Threads `42–48`, CPU `915.69 s` / 900s. Longer multi-hour soak & production monitoring still required to rule out slow memory leaks.
 - **Prior Phase 7 Evidence Preserved:** `15/15` Playwright E2E tests (`0` console/CSP errors), `38/38` automated unit & integration tests, `0` NuGet/npm vulnerabilities, `356`-line idempotent SQL script, verified SQL Server `BACKUP WITH CHECKSUM` + `RESTORE` + full rollback to `0`.
+
+
+## Post-GitHub-Audit Gate 7 Remediation (Independently Verified by `qa-lead`)
+- **Fresh-Clone Reproducibility & Test-Only Credentials:** Removed all machine-specific paths (`hashiem`, `CodeVerse-Sandbox`, `antigravity`) across all 7 scripts in `tests/` and `benchmarks/scripts/`; standard `playwright` module resolution (`npm install --no-save playwright`, 0 unapproved packages); explicit `TEST-ONLY` credential labels with `TASKFLOW_*` env-var overrides and 0 production secrets committed.
+- **Real 2-Way Same-Stamp Concurrency Race:**
+  - Integration test `ConcurrentUpdateStatusRace_SameInitiallyValidStamp_ProducesExactlyOneWriteAndOneConflict` (`ConcurrencyAndDatabaseIntegrationTests.cs:551-623`): **1/1 passed** (`0` warnings/errors; total suite now `39` tests: `18` Unit + `21` Integration).
+  - Live HTTPS + SQL verification (`benchmarks/scripts/phase7-concurrency-race-verify.mjs` -> `benchmarks/results/phase7-concurrency-race-verify.txt`): **`Succeeded=1`, `Conflicts=1`, `Errors=0`**, `BothMatchSqlTypedGuid=true`, `ExactlyOneWriteAndOneConflict=true`, `SqlTypedStampRegeneratedAndWinnerMatched=true`, temporary row `TSK-110` cleaned up.
+- **Pure SQL Server 10k Query Timing vs. `NFR-SCAL-01` (`<= 100 ms`, separate from HTTP):**
+  - Isolated 10,000-task DB `TaskManagementSystemSqlTiming10k` (`benchmarks/scripts/phase7-sql-10k-timing.mjs` -> `benchmarks/results/phase7-sql-10k-timing.txt`, 1 warmup + 10 warm runs, `DATEDIFF_BIG(MICROSECOND)` + `STATISTICS IO`, DB dropped on exit):
+    - `Q1`–`Q5` (TotalCount, Default Page 1, Filtered Status+Priority, SQL-Grouped KPI, Details by Code): **`0.45–6.23 ms` Avg / `2.00–8.54 ms` P95** (`<= 100 ms` PASS).
+    - `Q6a` Free-Text `LIKE` Count: `68.301 ms` Avg / `74.317 ms` P95 (LogicalReads `457`); `Q6b` Free-Text `LIKE` Page 1: `67.076 ms` Avg / `72.851 ms` P95 (LogicalReads `457`) — **`~135.4 ms` combined pure SQL** per search request (vs. `640.15 ms` P50 / `918.06 ms` P95 end-to-end 25-VU HTTP latency).
+  - `NFR-SCAL-01` remains documented as **`PARTIAL (Documented Limitation)`**.
+- **Independent QA Verdict (`qa-lead`):** **PASS — READY FOR GATE 7 OWNER APPROVAL** (Gate 7 remains NOT approved; awaiting Owner decision).

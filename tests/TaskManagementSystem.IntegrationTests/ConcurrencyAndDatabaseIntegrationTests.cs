@@ -547,4 +547,78 @@ public sealed class ConcurrencyAndDatabaseIntegrationTests : IClassFixture<Custo
         Assert.Equal(1, isolatedFactory.QueryCounter.TaskQueryCount);
         Assert.InRange(isolatedFactory.QueryCounter.IdentityQueryCount, 1, 3);
     }
+
+    [Fact]
+    public async Task ConcurrentUpdateStatusRace_SameInitiallyValidStamp_ProducesExactlyOneWriteAndOneConflict()
+    {
+        var admin = await _factory.SeedUserAsync("Race Admin", $"race-{Guid.NewGuid():N}@taskflow.io", "StrongPass1!", IdentityUserService.AdminRole);
+        var taskCode = $"TSK-RACE-{Random.Shared.Next(1000, 9999)}";
+        Guid initialStamp;
+
+        using (var scope = _factory.Services.CreateScope())
+        {
+            var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+            var task = new TaskItem
+            {
+                Code = taskCode,
+                Title = "Same-Stamp Concurrency Race Target",
+                CreatedByUserId = admin.Id,
+                AssignedToUserId = admin.Id,
+                Priority = TaskPriority.High,
+                Status = TaskItemStatus.ToDo,
+                CreatedAtUtc = DateTime.UtcNow,
+                UpdatedAtUtc = DateTime.UtcNow
+            };
+            initialStamp = task.ConcurrencyStamp;
+            db.Tasks.Add(task);
+            await db.SaveChangesAsync();
+        }
+
+        // Two independent authenticated clients racing with the EXACT SAME initially valid ConcurrencyStamp
+        var clientA = _factory.CreateNoRedirectClient();
+        var clientB = _factory.CreateNoRedirectClient();
+        Assert.Equal(HttpStatusCode.Redirect, (await _factory.LoginAsync(clientA, admin.Email!, "StrongPass1!")).StatusCode);
+        Assert.Equal(HttpStatusCode.Redirect, (await _factory.LoginAsync(clientB, admin.Email!, "StrongPass1!")).StatusCode);
+
+        var tokenA = await CustomWebApplicationFactory.GetAntiforgeryTokenAsync(clientA, $"/Tasks/Details/{taskCode}");
+        var tokenB = await CustomWebApplicationFactory.GetAntiforgeryTokenAsync(clientB, $"/Tasks/Details/{taskCode}");
+
+        var reqA = clientA.PostAsync($"/Tasks/UpdateStatus/{taskCode}", new FormUrlEncodedContent(new Dictionary<string, string>
+        {
+            ["__RequestVerificationToken"] = tokenA,
+            ["status"] = "In Progress",
+            ["concurrencyStamp"] = initialStamp.ToString()
+        }));
+
+        var reqB = clientB.PostAsync($"/Tasks/UpdateStatus/{taskCode}", new FormUrlEncodedContent(new Dictionary<string, string>
+        {
+            ["__RequestVerificationToken"] = tokenB,
+            ["status"] = "Done",
+            ["concurrencyStamp"] = initialStamp.ToString()
+        }));
+
+        var responses = await Task.WhenAll(reqA, reqB);
+        Assert.All(responses, r => Assert.Equal(HttpStatusCode.Redirect, r.StatusCode));
+
+        var locA = responses[0].Headers.Location?.ToString() ?? string.Empty;
+        var locB = responses[1].Headers.Location?.ToString() ?? string.Empty;
+        var aWon = locA.Contains("updated=status", StringComparison.OrdinalIgnoreCase);
+        var bWon = locB.Contains("updated=status", StringComparison.OrdinalIgnoreCase);
+        var aConflict = locA.Contains("conflict=true", StringComparison.OrdinalIgnoreCase);
+        var bConflict = locB.Contains("conflict=true", StringComparison.OrdinalIgnoreCase);
+
+        // Exactly one winner and one conflict
+        Assert.True((aWon && bConflict) || (bWon && aConflict),
+            $"Expected exactly one write and one conflict, got locA='{locA}', locB='{locB}'.");
+
+        // Direct SQL Server verification: ConcurrencyStamp regenerated & Status matches the winning request
+        using (var scope = _factory.Services.CreateScope())
+        {
+            var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+            var persisted = await db.Tasks.AsNoTracking().SingleAsync(t => t.Code == taskCode);
+            Assert.NotEqual(initialStamp, persisted.ConcurrencyStamp);
+            var expectedStatus = aWon ? TaskItemStatus.InProgress : TaskItemStatus.Done;
+            Assert.Equal(expectedStatus, persisted.Status);
+        }
+    }
 }

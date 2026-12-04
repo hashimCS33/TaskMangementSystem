@@ -173,3 +173,10 @@ Fixed soak seeding via sqlcmd -I -i with pre-test DB/HTTP verification (DB_Tasks
 
 ### [2026-12-04 07:18] Coordinator / QA Lead — Completed B2 Typed-GUID SQL Verification & Independent QA Confirmation
 Fixed B2 GUID comparison to typed SQL Server UNIQUEIDENTIFIER equality (phase7-final-10k-soak.mjs:275) and executed targeted B2 SQL verification (phase7-b2-verify.mjs -> phase7-b2-sql-verify.txt): 200/200 conflicts, 0 succeeded, 0 errors, TypedGuidEqual=true, StatusUnchanged=true (Status=0), UpdatedAtUnchanged=true. Confirmed NFR-SCAL-01 documented as PARTIAL due to 10k free-text search performance. Independent QA Lead (qa-lead) verified all raw artifacts and confirmed PASS FOR GATE 7 — PILOT V1 RELEASE CANDIDATE. Stopped at Gate 7 awaiting Owner approval.
+
+### [2026-12-04 07:47] Coordinator & QA Lead - Post-GitHub-Audit Gate 7 Remediation Verified
+- Removed all machine-specific paths and external sandbox Playwright paths across all 7 scripts in tests/ and benchmarks/scripts/; explicitly labeled all synthetic local credentials TEST-ONLY with TASKFLOW_* overrides (0 unapproved packages, 0 production secrets).
+- Added and ran targeted 2-way same-stamp concurrency race integration test (ConcurrentUpdateStatusRace_SameInitiallyValidStamp_ProducesExactlyOneWriteAndOneConflict, 1/1 passed) and live HTTPS+SQL verification (phase7-concurrency-race-verify.mjs -> Succeeded=1, Conflicts=1, Errors=0, SqlTypedStampRegeneratedAndWinnerMatched=true).
+- Measured pure SQL Server 10k query timing (phase7-sql-10k-timing.mjs -> phase7-sql-10k-timing.txt) separately from HTTP latency: Q1-Q5 0.45-6.23 ms Avg / 2.00-8.54 ms P95 (PASS <= 100 ms); Q6a/Q6b leading-wildcard LIKE 68.30 ms + 67.08 ms (~135.4 ms combined pure SQL per search request); NFR-SCAL-01 remains PARTIAL (Documented Limitation).
+- Independent QA Lead (qa-lead) verified all remediation artifacts and updated docs/05-quality/final-qa-release-readiness-report.md (Section 9) with verdict: PASS - READY FOR GATE 7 OWNER APPROVAL. Gate 7 remains withheld awaiting Owner approval.
+

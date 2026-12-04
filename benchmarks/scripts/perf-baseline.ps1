@@ -1,4 +1,4 @@
-$ErrorActionPreference = "Stop"
+﻿$ErrorActionPreference = "Stop"
 
 $csharpCode = @"
 using System;
@@ -435,10 +435,15 @@ END
     $seededTotal = $cntCmd.ExecuteScalar()
     Write-Output "Seeded total tasks in dbo.Tasks: $seededTotal (500 PERF_BENCH + 3 original)"
 
-    # 3. Authenticate Admin & Standard User (2 logins total - well under AuthEndpoints 10/60s rate limit)
-    $harness = New-Object PerfHarness("https://localhost:7290")
-    $adminCookies = $harness.Login("admin@taskflow.io", "AdminPass123!")
-    $userCookies = $harness.Login("user@taskflow.io", "UserPass123!")
+    # 3. Authenticate Admin & Standard User (TEST-ONLY SYNTHETIC LOCAL CREDENTIALS — NEVER USE IN PRODUCTION)
+    $baseUrl = if ($env:TASKFLOW_BASE_URL) { $env:TASKFLOW_BASE_URL } else { "https://localhost:7290" }
+    $adminEmail = if ($env:TASKFLOW_TEST_ADMIN_EMAIL) { $env:TASKFLOW_TEST_ADMIN_EMAIL } else { "admin@taskflow.io" }
+    $adminPass = if ($env:TASKFLOW_TEST_ADMIN_PASSWORD) { $env:TASKFLOW_TEST_ADMIN_PASSWORD } else { "AdminPass123!" }
+    $userEmail = if ($env:TASKFLOW_TEST_USER_EMAIL) { $env:TASKFLOW_TEST_USER_EMAIL } else { "user@taskflow.io" }
+    $userPass = if ($env:TASKFLOW_TEST_USER_PASSWORD) { $env:TASKFLOW_TEST_USER_PASSWORD } else { "UserPass123!" }
+    $harness = New-Object PerfHarness($baseUrl)
+    $adminCookies = $harness.Login($adminEmail, $adminPass)
+    $userCookies = $harness.Login($userEmail, $userPass)
     Write-Output "Authenticated Admin and Standard User sessions successfully."
 
     # 4. Inspect wire headers / compression

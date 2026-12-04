@@ -1,26 +1,35 @@
 import { spawn, execSync } from 'child_process';
 import fs from 'fs';
+import os from 'os';
 import path from 'path';
+import { fileURLToPath } from 'url';
 
+// Repo-relative paths — 100% reproducible from any fresh clone (zero machine-specific paths)
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const REPO_ROOT = path.resolve(__dirname, '..', '..');
+const SQL_SERVER = process.env.TASKFLOW_SQL_SERVER || '(localdb)\\mssqllocaldb';
 const DB_NAME = 'TaskManagementSystemFinal10k';
-const CONN_STR = `Server=(localdb)\\mssqllocaldb;Database=${DB_NAME};Trusted_Connection=True;MultipleActiveResultSets=true;TrustServerCertificate=True`;
-const WEB_EXE = 'C:\\Users\\hashiem\\Desktop\\TaskManagementSystem\\src\\TaskManagementSystem.Web\\bin\\Debug\\net10.0\\TaskManagementSystem.Web.exe';
-const WEB_DIR = 'C:\\Users\\hashiem\\Desktop\\TaskManagementSystem\\src\\TaskManagementSystem.Web';
-const INFRA_PROJ = 'C:\\Users\\hashiem\\Desktop\\TaskManagementSystem\\src\\TaskManagementSystem.Infrastructure';
-const SCRATCH_DIR = 'C:\\Users\\hashiem\\.gemini\\antigravity\\brain\\0127361a-e1d2-4e99-b919-1d9aec1e8dae\\scratch';
-const SEED_SQL_FILE = path.join(SCRATCH_DIR, 'seed-10k.sql');
-const RESULT_FILE = path.join(SCRATCH_DIR, 'final-10k-soak-results.txt');
-const BASE_URL = 'http://127.0.0.1:5414';
-const SOAK_SECONDS = 900; // Full 15 minutes
-const SOAK_VUS = 12;
+const CONN_STR = `Server=${SQL_SERVER};Database=${DB_NAME};Trusted_Connection=True;MultipleActiveResultSets=true;TrustServerCertificate=True`;
+const WEB_DIR = path.join(REPO_ROOT, 'src', 'TaskManagementSystem.Web');
+const WEB_EXE = path.join(WEB_DIR, 'bin', 'Debug', 'net10.0', process.platform === 'win32' ? 'TaskManagementSystem.Web.exe' : 'TaskManagementSystem.Web');
+const INFRA_PROJ = path.join(REPO_ROOT, 'src', 'TaskManagementSystem.Infrastructure');
+const SEED_SQL_FILE = path.join(os.tmpdir(), `taskflow-seed-10k-${Date.now()}.sql`);
+const RESULT_FILE = path.join(REPO_ROOT, 'benchmarks', 'results', 'final-10k-soak-results.txt');
+const BASE_URL = process.env.TASKFLOW_SOAK_URL || 'http://127.0.0.1:5414';
+const SOAK_SECONDS = Number(process.env.TASKFLOW_SOAK_SECONDS || 900); // Full 15 minutes
+const SOAK_VUS = Number(process.env.TASKFLOW_SOAK_VUS || 12);
+
+// TEST-ONLY SYNTHETIC ISOLATED BENCHMARK CREDENTIALS — NEVER USE IN PRODUCTION
+const BENCH_ADMIN_EMAIL = 'finaladmin@taskflow.io';
+const BENCH_ADMIN_PASS = 'FinalAdmin123!';
 
 function sqlFile(db, sqlText) {
     fs.writeFileSync(SEED_SQL_FILE, sqlText, 'utf8');
-    return execSync(`sqlcmd -I -l 30 -S "(localdb)\\mssqllocaldb" -d "${db}" -h -1 -W -i "${SEED_SQL_FILE}"`, { encoding: 'utf8' });
+    return execSync(`sqlcmd -I -l 30 -S "${SQL_SERVER}" -d "${db}" -h -1 -W -i "${SEED_SQL_FILE}"`, { encoding: 'utf8' });
 }
 
 function sqlScalar(db, query) {
-    const out = execSync(`sqlcmd -I -l 30 -S "(localdb)\\mssqllocaldb" -d "${db}" -h -1 -W -Q "SET NOCOUNT ON; ${query.replace(/"/g, '\\"')}"`, { encoding: 'utf8' });
+    const out = execSync(`sqlcmd -I -l 30 -S "${SQL_SERVER}" -d "${db}" -h -1 -W -Q "SET NOCOUNT ON; ${query.replace(/"/g, '\\"')}"`, { encoding: 'utf8' });
     return out.split(/\r?\n/).map(l => l.trim()).filter(Boolean)[0] ?? '';
 }
 

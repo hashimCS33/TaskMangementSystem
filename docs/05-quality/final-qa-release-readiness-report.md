@@ -192,3 +192,32 @@ These items are **out of scope for local Pilot v1** but are **mandatory** before
 5. **Bootstrap Admin Secret Rotation:** Remove `SeedAdmin:Password` from environment variables after initial admin creation and rotate the seeded admin password on first login.
 6. **Automated Production Backup Schedule, Multi-Hour Soak & Monitoring:** Configure scheduled SQL Server backups with off-host storage, periodic restore drills, centralized application/error log monitoring, and memory/CPU telemetry (plus a multi-hour soak to rule out slow memory leaks).
 7. **Full-Text Search for High-Volume Workspaces:** Implement SQL Server Full-Text Search (or equivalent) if production workloads exceed several thousand tasks with frequent free-text description searches.
+
+---
+
+## 9. Post-GitHub-Audit Gate 7 Remediation Verification
+
+Independently verified on `2026-12-04` (targeted read-only verification — no application code modified; **Gate 7 remains PENDING OWNER APPROVAL**):
+
+### 9.1 Fresh-Clone Reproducibility & Test-Only Credential Labeling — VERIFIED
+- **Inspected:** `tests/e2e/phase7-e2e.mjs`, `benchmarks/scripts/phase7-final-10k-soak.mjs`, `benchmarks/scripts/phase7-b2-verify.mjs`, `benchmarks/scripts/phase7-concurrency-race-verify.mjs`, `benchmarks/scripts/phase7-sql-10k-timing.mjs`, `benchmarks/scripts/perf-scale-and-plan.ps1`, `benchmarks/scripts/perf-baseline.ps1`, and `README.md`.
+- **Findings:** Zero machine-specific paths (`hashiem`, `CodeVerse-Sandbox`, `antigravity`) remain; all scripts resolve paths relative to repository root (`path.resolve(__dirname, '..', '..')` / `$PSScriptRoot`) and OS temp dirs. `tests/e2e/phase7-e2e.mjs` resolves `playwright` via standard `createRequire(import.meta.url)` (`npm install --no-save playwright`, zero unapproved npm packages). All local test credentials are explicitly labeled `TEST-ONLY` with `TASKFLOW_*` env-var overrides and zero production secrets committed.
+
+### 9.2 Real 2-Way Same-Stamp Concurrency Race Test — VERIFIED
+- **Integration Test (`tests/TaskManagementSystem.IntegrationTests/ConcurrencyAndDatabaseIntegrationTests.cs:551-623`):** Added `[Fact] ConcurrentUpdateStatusRace_SameInitiallyValidStamp_ProducesExactlyOneWriteAndOneConflict` racing two independent authenticated `WebApplicationFactory` sessions with the same initially valid `ConcurrencyStamp`, asserting `(aWon && bConflict) || (bWon && aConflict)` and verifying regenerated stamp + winning `Status` directly in SQL Server (now `39` automated tests total: `18` Unit + `21` Integration).
+- **Live Server Verification (`benchmarks/scripts/phase7-concurrency-race-verify.mjs` → `benchmarks/results/phase7-concurrency-race-verify.txt`):** On temporary task `TSK-110`: `BothMatchSqlTypedGuid=true`, `Succeeded=1`, `Conflicts=1`, `Errors=0` (`ReqA -> conflict=true`, `ReqB -> updated=status`), `Status=2 (expected=2)`, `ExactlyOneWriteAndOneConflict=true`, `SqlTypedStampRegeneratedAndWinnerMatched=true`, and temporary task `TSK-110` cleanly deleted.
+
+### 9.3 Pure SQL Server 10,000-Task Query Timing vs. `NFR-SCAL-01` (`100 ms` Target) — VERIFIED
+- **Artifacts:** `benchmarks/scripts/phase7-sql-10k-timing.mjs` → `benchmarks/results/phase7-sql-10k-timing.txt` (isolated 10,000-task DB `TaskManagementSystemSqlTiming10k`, 1 warmup + 10 measured warm iterations, SQL-side `DATEDIFF_BIG(MICROSECOND, ...)` + `STATISTICS IO`, dropped cleanly on exit):
+
+| Query | Avg (ms) | P50 (ms) | P95 (ms) | Max (ms) | Logical Reads | Pure SQL vs. 100 ms |
+|---|---:|---:|---:|---:|---:|---|
+| `Q1_Dashboard_TotalCount` | 1.258 | 1.009 | 2.516 | 2.516 | 36 | **PASS** |
+| `Q2_Dashboard_Default_Page1` | 0.962 | 0.000 | 2.998 | 2.998 | 105 | **PASS** |
+| `Q3_Dashboard_Filtered_Status_Priority_Page1` | 1.391 | 0.000 | 4.865 | 4.865 | 94 | **PASS** |
+| `Q4_Dashboard_SqlGrouped_KPI` | 6.228 | 6.024 | 8.536 | 8.536 | 457 | **PASS** |
+| `Q5_Task_Details_ByCode` | 0.452 | 0.000 | 2.003 | 2.003 | 4 | **PASS** |
+| `Q6a_FreeText_LIKE_Search_Count` | 68.301 | 67.460 | 74.317 | 74.317 | 457 | Individual `<= 100 ms` |
+| `Q6b_FreeText_LIKE_Search_Page1` | 67.076 | 67.736 | 72.851 | 72.851 | 457 | Individual `<= 100 ms` |
+
+- **Separation & Classification:** All indexed/KPI queries (`Q1`–`Q5`) execute in **`0.45–6.23 ms` Avg / `2.00–8.54 ms` P95** pure SQL at 10,000 rows. Free-text leading-wildcard `LIKE '%term%'` search executes `Q6a` (`68.30 ms` Avg / `74.32 ms` P95) + `Q6b` (`67.08 ms` Avg / `72.85 ms` P95), totaling **`~135.4 ms` pure SQL** per search request (distinct from the `640.15 ms` P50 / `918.06 ms` P95 end-to-end HTTP latency under 25-VU concurrency in Suite A). Accordingly, **`NFR-SCAL-01` remains honestly classified as `PARTIAL (Documented Limitation)`** pending SQL Full-Text Search for high-volume production.

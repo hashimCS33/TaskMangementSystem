@@ -1,15 +1,25 @@
 import { execSync } from 'child_process';
 import fs from 'fs';
+import path from 'path';
+import { fileURLToPath } from 'url';
 
 // Targeted B2 Concurrency-Conflict + Typed SQL UNIQUEIDENTIFIER Verification against live HTTPS server
+// Repo-relative paths — 100% reproducible from any fresh clone
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const REPO_ROOT = path.resolve(__dirname, '..', '..');
 process.env.NODE_TLS_REJECT_UNAUTHORIZED = '0';
-const BASE_URL = 'https://localhost:7290';
-const DB_NAME = 'TaskManagementSystemDb';
-const OUT_FILE = 'C:\\Users\\hashiem\\.gemini\\antigravity\\brain\\0127361a-e1d2-4e99-b919-1d9aec1e8dae\\scratch\\phase7-b2-sql-verify.txt';
+
+// TEST-ONLY SYNTHETIC LOCAL CREDENTIALS — NEVER USE IN PRODUCTION (override via env vars)
+const BASE_URL = process.env.TASKFLOW_BASE_URL || 'https://localhost:7290';
+const SQL_SERVER = process.env.TASKFLOW_SQL_SERVER || '(localdb)\\mssqllocaldb';
+const DB_NAME = process.env.TASKFLOW_DB_NAME || 'TaskManagementSystemDb';
+const TEST_ADMIN_EMAIL = process.env.TASKFLOW_TEST_ADMIN_EMAIL || 'admin@taskflow.io';
+const TEST_ADMIN_PASS = process.env.TASKFLOW_TEST_ADMIN_PASSWORD || 'AdminPass123!';
+const OUT_FILE = path.join(REPO_ROOT, 'benchmarks', 'results', 'phase7-b2-sql-verify.txt');
 
 function sqlScalar(query) {
     const out = execSync(
-        `sqlcmd -I -l 30 -S "(localdb)\\mssqllocaldb" -d "${DB_NAME}" -h -1 -W -Q "SET NOCOUNT ON; ${query.replace(/"/g, '\\"')}"`,
+        `sqlcmd -I -l 30 -S "${SQL_SERVER}" -d "${DB_NAME}" -h -1 -W -Q "SET NOCOUNT ON; ${query.replace(/"/g, '\\"')}"`,
         { encoding: 'utf8' }
     );
     return out.split(/\r?\n/).map(l => l.trim()).filter(Boolean)[0] ?? '';
@@ -32,7 +42,7 @@ const postLogin = await fetch(`${BASE_URL}/Account/Login`, {
     method: 'POST',
     redirect: 'manual',
     headers: { 'Content-Type': 'application/x-www-form-urlencoded', 'Cookie': antiCookie },
-    body: new URLSearchParams({ __RequestVerificationToken: loginTok, Email: 'admin@taskflow.io', Password: 'AdminPass123!' })
+    body: new URLSearchParams({ __RequestVerificationToken: loginTok, Email: TEST_ADMIN_EMAIL, Password: TEST_ADMIN_PASS })
 });
 if (postLogin.status !== 302) throw new Error(`Admin login failed: ${postLogin.status}`);
 const authCookie = [...getLogin.headers.getSetCookie(), ...postLogin.headers.getSetCookie()].map(c => c.split(';')[0]).join('; ');

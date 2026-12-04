@@ -1,0 +1,12 @@
+SQL_TIMING_PREFLIGHT | DB=TaskManagementSystemSqlTiming10k | DB_Tasks=10000 | TSK-101=1 | Target=NFR-SCAL-01 (<= 100 ms pure SQL)
+Iterations: 1 warmup + 10 measured warm executions per query (SQL-side DATEDIFF_BIG microsecond timing + STATISTICS IO logical reads).
+
+Q1_Dashboard_TotalCount | Avg=1.258ms | P50=1.009ms | P95=2.516ms | Max=2.516ms | AvgSqlCpu=1.6ms | LogicalReads=36 | NFR-SCAL-01=PASS (<= 100 ms)
+Q2_Dashboard_Default_Page1 | Avg=0.962ms | P50=0.000ms | P95=2.998ms | Max=2.998ms | AvgSqlCpu=0.0ms | LogicalReads=105 | NFR-SCAL-01=PASS (<= 100 ms)
+Q3_Dashboard_Filtered_Status_Priority_Page1 | Avg=1.391ms | P50=0.000ms | P95=4.865ms | Max=4.865ms | AvgSqlCpu=1.6ms | LogicalReads=94 | NFR-SCAL-01=PASS (<= 100 ms)
+Q4_Dashboard_SqlGrouped_KPI | Avg=6.228ms | P50=6.024ms | P95=8.536ms | Max=8.536ms | AvgSqlCpu=6.3ms | LogicalReads=457 | NFR-SCAL-01=PASS (<= 100 ms)
+Q5_Task_Details_ByCode | Avg=0.452ms | P50=0.000ms | P95=2.003ms | Max=2.003ms | AvgSqlCpu=0.0ms | LogicalReads=4 | NFR-SCAL-01=PASS (<= 100 ms)
+Q6a_FreeText_LIKE_Search_Count | Avg=68.301ms | P50=67.460ms | P95=74.317ms | Max=74.317ms | AvgSqlCpu=56.2ms | LogicalReads=457 | NFR-SCAL-01=PASS (<= 100 ms)
+Q6b_FreeText_LIKE_Search_Page1 | Avg=67.076ms | P50=67.736ms | P95=72.851ms | Max=72.851ms | AvgSqlCpu=54.8ms | LogicalReads=457 | NFR-SCAL-01=PASS (<= 100 ms)
+
+CLEANUP | Dropped isolated database TaskManagementSystemSqlTiming10k.
