@@ -1,7 +1,7 @@
 # QA Checkpoint — Phase 7 Final Verification Complete (Stopped at Gate 7)
 
 - **Date:** 2026-12-04
-- **Project:** `C:\Users\hashiem\Desktop\TaskManagementSystem`
+- **Project:** `<repo-root>`
 - **Final Report:** `docs/05-quality/final-qa-release-readiness-report.md`
 - **Independent QA Verdict:** **PASS FOR GATE 7 — PILOT V1 RELEASE CANDIDATE** (production deployment prerequisites documented separately in Section 8; production readiness not declared).
 - **Gate 7 Status:** **NOT approved** — stopped awaiting Owner approval.
@@ -27,7 +27,7 @@
 
 
 ## Post-GitHub-Audit Gate 7 Remediation (Independently Verified by `qa-lead`)
-- **Fresh-Clone Reproducibility & Test-Only Credentials:** Removed all machine-specific paths (`hashiem`, `CodeVerse-Sandbox`, `antigravity`) across all 7 scripts in `tests/` and `benchmarks/scripts/`; standard `playwright` module resolution (`npm install --no-save playwright`, 0 unapproved packages); explicit `TEST-ONLY` credential labels with `TASKFLOW_*` env-var overrides and 0 production secrets committed.
+- **Fresh-Clone Reproducibility & Test-Only Credentials:** Removed all machine-specific paths (local user profile, sandbox, and scratch paths) across all 7 scripts in `tests/` and `benchmarks/scripts/`; standard `playwright` module resolution (`npm install --no-save playwright`, 0 unapproved packages); explicit `TEST-ONLY` credential labels with `TASKFLOW_*` env-var overrides and 0 production secrets committed.
 - **Real 2-Way Same-Stamp Concurrency Race:**
   - Integration test `ConcurrentUpdateStatusRace_SameInitiallyValidStamp_ProducesExactlyOneWriteAndOneConflict` (`ConcurrencyAndDatabaseIntegrationTests.cs:551-623`): **1/1 passed** (`0` warnings/errors; total suite now `39` tests: `18` Unit + `21` Integration).
   - Live HTTPS + SQL verification (`benchmarks/scripts/phase7-concurrency-race-verify.mjs` -> `benchmarks/results/phase7-concurrency-race-verify.txt`): **`Succeeded=1`, `Conflicts=1`, `Errors=0`**, `BothMatchSqlTypedGuid=true`, `ExactlyOneWriteAndOneConflict=true`, `SqlTypedStampRegeneratedAndWinnerMatched=true`, temporary row `TSK-110` cleaned up.

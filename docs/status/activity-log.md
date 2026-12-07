@@ -74,7 +74,7 @@ All 10 ordered tasks completed within approved boundaries. Independent QA Review
 
 
 ### [2026-11-29 01:33] Coordinator — Stack B T2 Competency Verified in Isolated Sandbox (Full Capability Upgrade Complete)
-Opened v3 previews for owner review. Installed vetted Stack B packages in isolated sandbox C:\Users\hashiem\Desktop\CodeVerse-Sandbox\react-shadcn-lab (--ignore-scripts, npm audit 0 vulns). Passed T2: TS 7.0.2 strict (0 errors), Vitest 5.1.2 (4/4), Vite 8.4.0 build (840ms, 0 warnings), Playwright (6/6: 375/768/1280 0px overflow & 0 clipping + visual baselines, axe WCAG 2.2 AA 0 severe across all states & open dialog, TanStack Table v9 sorting, live search/filter, validation+creation, Radix Dialog Esc focus return & delete, 0 hard-coded hex in .tsx). Documented @radix-ui/react-dialog as sandbox-only (ADR-001 Radix vs Base UI remains deferred). Updated agent-registry.md and skills. Pilot remains on Stack A, PAUSED at Gate 2.
+Opened v3 previews for owner review. Installed vetted Stack B packages in isolated sandbox <sandbox-dir>/react-shadcn-lab (--ignore-scripts, npm audit 0 vulns). Passed T2: TS 7.0.2 strict (0 errors), Vitest 5.1.2 (4/4), Vite 8.4.0 build (840ms, 0 warnings), Playwright (6/6: 375/768/1280 0px overflow & 0 clipping + visual baselines, axe WCAG 2.2 AA 0 severe across all states & open dialog, TanStack Table v9 sorting, live search/filter, validation+creation, Radix Dialog Esc focus return & delete, 0 hard-coded hex in .tsx). Documented @radix-ui/react-dialog as sandbox-only (ADR-001 Radix vs Base UI remains deferred). Updated agent-registry.md and skills. Pilot remains on Stack A, PAUSED at Gate 2.
 
 
 ### [2026-11-29 01:35] Coordinator — Capability Upgrade Accepted by Owner; Running 320px & 200% Zoom Verification Before Gate 2
@@ -85,7 +85,7 @@ Owner formally accepted the CodeVerse capability upgrade (keeping all verified s
 Created self-contained end-to-end interactive prototype docs/03-design/previews/taskflow-interactive-prototype.html matching v3 approved visual fidelity with zero preview chrome, live session-persistent Auth/Register/Dashboard/Create/Edit/Details/Admin-Users/403 flows, dynamic KPIs, quick status & reassignment, and live Last-Active-Admin safeguard (FR-RBAC-05).
 
 ### [2026-11-29 02:40] Coordinator — Gate 2 Approved by Owner; Transitioning to Phase 3 (Frontend Stack A — Pilot Page First)
-Recorded Gate 2 approval in docs/status/approval-ledger.md, created official handoff docs/handoffs/handoff-phase2-to-phase3.md, and dispatched Frontend Lead to implement the Dashboard Pilot Page only in C:\Users\hashiem\Desktop\TaskManagementSystem using ASP.NET Core MVC (.NET 10) + Tailwind CSS v4.
+Recorded Gate 2 approval in docs/status/approval-ledger.md, created official handoff docs/handoffs/handoff-phase2-to-phase3.md, and dispatched Frontend Lead to implement the Dashboard Pilot Page only in <repo-root> using ASP.NET Core MVC (.NET 10) + Tailwind CSS v4.
 
 
 ### [2026-11-29 03:00] QA Lead - Independent visual review of Razor Dashboard Pilot Page

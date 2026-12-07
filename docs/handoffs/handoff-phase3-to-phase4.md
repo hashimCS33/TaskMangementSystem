@@ -3,7 +3,7 @@
 - **Date:** 2026-11-29
 - **From:** Frontend Team via Coordinator
 - **To:** Backend Team (`backend-lead`)
-- **Project:** Task Management System (`TaskFlow` Pilot v1) — `C:\Users\hashiem\Desktop\TaskManagementSystem`
+- **Project:** Task Management System (`TaskFlow` Pilot v1) — `<repo-root>`
 
 ## 1. Approvals & Feedback Recorded
 - **Gate 3 (Frontend):** Approved by Owner on `2026-11-29` for **functional completion only** (visual design feedback logged in `docs/knowledge/benchmarks-saas.md` for future projects; **do NOT redesign Pilot v1**).

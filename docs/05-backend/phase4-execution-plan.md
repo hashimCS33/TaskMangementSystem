@@ -1,7 +1,7 @@
 # Phase 4 Backend Execution Plan — Task Management System (Pilot v1)
 
 > **Status:** Revised Proposal — **Awaiting Owner Approval** (zero backend code written, zero NuGet packages installed).  
-> **Project Directory:** `C:\Users\hashiem\Desktop\TaskManagementSystem`  
+> **Project Directory:** `<repo-root>`  
 > **Style Standard:** `.agents/plugins/codeverse/skills/owner-coding-style/SKILL.md` (clear, readable, low-abstraction C# without reproducing learning-repo mistakes).
 
 ---

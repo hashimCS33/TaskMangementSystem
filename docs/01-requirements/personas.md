@@ -2,7 +2,7 @@
 
 > **Status**: Finalized for **Gate 1** Approval  
 > **Project**: Task Management System (Pilot v1)  
-> **Project Directory**: `C:\Users\hashiem\Desktop\TaskManagementSystem`
+> **Project Directory**: `<repo-root>`
 
 ---
 

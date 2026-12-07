@@ -6,8 +6,8 @@
 - **Approved Gate:** Gate 4 — Approved by Owner on `2026-12-04` after manual acceptance testing passed.
 
 ## Inputs Provided
-- Application source: `C:\Users\hashiem\Desktop\TaskManagementSystem\src\` (`Domain`, `Application`, `Infrastructure`, `Web`)
-- Test suites: `C:\Users\hashiem\Desktop\TaskManagementSystem\tests\` (`UnitTests` 18/18, `IntegrationTests` 13/13)
+- Application source: `src/` (`Domain`, `Application`, `Infrastructure`, `Web`)
+- Test suites: `tests/` (`UnitTests` 18/18, `IntegrationTests` 13/13)
 - Migrations: `20261129041252_InitialCreate`, `20261129045049_AddTaskCodeSequence`
 - Backend checkpoint: `docs/05-backend/checkpoint-backend.md`
 - Live local server running for active security testing: `https://localhost:7290` (HTTP: `http://localhost:5038`)

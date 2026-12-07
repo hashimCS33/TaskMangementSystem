@@ -3,12 +3,12 @@
 - **Date:** 2026-12-04
 - **Author:** QA & Audit Team Lead (`qa-lead`)
 - **Review Mode:** Independent QA & Audit Verification (Read-Only on Application Code)
-- **Target Codebase:** `C:\Users\hashiem\Desktop\TaskManagementSystem` (`.NET 10`, ASP.NET Core MVC, ASP.NET Core Identity, EF Core, SQL Server, Tailwind CSS v4)
+- **Target Codebase:** `<repo-root>` (`.NET 10`, ASP.NET Core MVC, ASP.NET Core Identity, EF Core, SQL Server, Tailwind CSS v4)
 - **Live Verification Target:** `https://localhost:7290` (`TaskManagementSystem.Web` + SQL Server LocalDB)
 - **Raw Benchmark & Soak Artifacts:**
-  - `C:\Users\hashiem\.gemini\antigravity\brain\0127361a-e1d2-4e99-b919-1d9aec1e8dae\scratch\final-10k-soak-results.txt` (Suites A, B, C raw output)
-  - `C:\Users\hashiem\.gemini\antigravity\brain\0127361a-e1d2-4e99-b919-1d9aec1e8dae\scratch\phase7-b2-sql-verify.txt` (Targeted B2 typed SQL `UNIQUEIDENTIFIER` verification output)
-  - `C:\Users\hashiem\.gemini\antigravity\brain\0127361a-e1d2-4e99-b919-1d9aec1e8dae\scratch\phase7-final-10k-soak.mjs` & `phase7-b2-verify.mjs` (Harness scripts)
+  - `benchmarks/results/final-10k-soak-results.txt` (Suites A, B, C raw output)
+  - `benchmarks/results/phase7-b2-sql-verify.txt` (Targeted B2 typed SQL `UNIQUEIDENTIFIER` verification output)
+  - `benchmarks/scripts/phase7-final-10k-soak.mjs` & `phase7-b2-verify.mjs` (Harness scripts)
 
 ---
 
@@ -201,7 +201,7 @@ Independently verified on `2026-12-04` (targeted read-only verification — no a
 
 ### 9.1 Fresh-Clone Reproducibility & Test-Only Credential Labeling — VERIFIED
 - **Inspected:** `tests/e2e/phase7-e2e.mjs`, `benchmarks/scripts/phase7-final-10k-soak.mjs`, `benchmarks/scripts/phase7-b2-verify.mjs`, `benchmarks/scripts/phase7-concurrency-race-verify.mjs`, `benchmarks/scripts/phase7-sql-10k-timing.mjs`, `benchmarks/scripts/perf-scale-and-plan.ps1`, `benchmarks/scripts/perf-baseline.ps1`, and `README.md`.
-- **Findings:** Zero machine-specific paths (`hashiem`, `CodeVerse-Sandbox`, `antigravity`) remain; all scripts resolve paths relative to repository root (`path.resolve(__dirname, '..', '..')` / `$PSScriptRoot`) and OS temp dirs. `tests/e2e/phase7-e2e.mjs` resolves `playwright` via standard `createRequire(import.meta.url)` (`npm install --no-save playwright`, zero unapproved npm packages). All local test credentials are explicitly labeled `TEST-ONLY` with `TASKFLOW_*` env-var overrides and zero production secrets committed.
+- **Findings:** Zero machine-specific paths (local user profile, sandbox, and scratch paths) remain; all scripts resolve paths relative to repository root (`path.resolve(__dirname, '..', '..')` / `$PSScriptRoot`) and OS temp dirs. `tests/e2e/phase7-e2e.mjs` resolves `playwright` via standard `createRequire(import.meta.url)` (`npm install --no-save playwright`, zero unapproved npm packages). All local test credentials are explicitly labeled `TEST-ONLY` with `TASKFLOW_*` env-var overrides and zero production secrets committed.
 
 ### 9.2 Real 2-Way Same-Stamp Concurrency Race Test — VERIFIED
 - **Integration Test (`tests/TaskManagementSystem.IntegrationTests/ConcurrencyAndDatabaseIntegrationTests.cs:551-623`):** Added `[Fact] ConcurrentUpdateStatusRace_SameInitiallyValidStamp_ProducesExactlyOneWriteAndOneConflict` racing two independent authenticated `WebApplicationFactory` sessions with the same initially valid `ConcurrencyStamp`, asserting `(aWon && bConflict) || (bWon && aConflict)` and verifying regenerated stamp + winning `Status` directly in SQL Server (now `39` automated tests total: `18` Unit + `21` Integration).

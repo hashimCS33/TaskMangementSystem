@@ -1,7 +1,7 @@
 # Backend Checkpoint — Phase 4 Milestone 3 Complete (QA Re-Verified PASS — Ready for Gate 4)
 
 - **Date:** 2026-11-29
-- **Project:** `C:\Users\hashiem\Desktop\TaskManagementSystem`
+- **Project:** `<repo-root>`
 - **Status:** **Milestone 3 Complete & Independently Verified (`PASS`)** — Stopped awaiting Owner Gate 4 approval. Gate 4 NOT approved; Phase 5 NOT started.
 
 ## Defect Fixes Completed After Initial Milestone 3 Review

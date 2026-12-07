@@ -1,7 +1,7 @@
 # Security Checkpoint — Phase 5 Remediation & Independent Re-Verification Complete (Ready for Gate 5)
 
 - **Date:** 2026-12-04
-- **Project:** `C:\Users\hashiem\Desktop\TaskManagementSystem`
+- **Project:** `<repo-root>`
 - **Full Report:** `docs/06-security/security-audit-report.md` (with Section 6 Re-Verification Addendum)
 - **Independent Security Lead Verdict:** **PASS** (0 Critical, 0 High, 0 Open Medium/Low/Info)
 - **Gate 5 Status:** **NOT approved** — awaiting Owner sign-off. Phase 6 NOT started.

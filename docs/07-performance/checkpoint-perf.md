@@ -1,7 +1,7 @@
 # Performance Checkpoint — Phase 6 Optimization & Re-Verification Complete (Ready for Gate 6)
 
 - **Date:** 2026-12-04
-- **Project:** `C:\Users\hashiem\Desktop\TaskManagementSystem`
+- **Project:** `<repo-root>`
 - **Full Report:** `docs/07-performance/performance-baseline-report.md` (including Section 7 Post-Optimization Verification)
 - **Implemented:** `OPT-001` through `OPT-005` (`OPT-006` deferred due to BREACH risk).
 - **Gate 6 Status:** **NOT approved** — awaiting Owner decision. Phase 7 NOT started.

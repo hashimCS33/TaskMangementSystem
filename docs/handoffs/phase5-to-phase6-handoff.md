@@ -12,8 +12,8 @@
 - Residual v1 risk & production requirements recorded in `docs/status/approval-ledger.md` (`SEC-008` v2 email verification, `UseForwardedHeaders`, production `AllowedHosts`, v2 `style-src` tightening).
 
 ## Inputs Provided
-- Application source: `C:\Users\hashiem\Desktop\TaskManagementSystem\src\`
-- Test suites: `C:\Users\hashiem\Desktop\TaskManagementSystem\tests\` (`36/36` passing)
+- Application source: `src/`
+- Test suites: `tests/` (`36/36` passing)
 - Security report: `docs/06-security/security-audit-report.md`
 - Live local server: `https://localhost:7290` (`admin@taskflow.io` / `AdminPass123!`, `user@taskflow.io` / `UserPass123!`)
 

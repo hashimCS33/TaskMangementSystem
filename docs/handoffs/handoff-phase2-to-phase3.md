@@ -4,7 +4,7 @@
 - **From:** UI/UX Design Team (`uiux-lead`) via Coordinator
 - **To:** Frontend Team (`frontend-lead`)
 - **Project:** Task Management System (`TaskFlow` Pilot v1)
-- **Target Project Directory:** `C:\Users\hashiem\Desktop\TaskManagementSystem`
+- **Target Project Directory:** `<repo-root>`
 - **Approved Stack:** **Stack A** — ASP.NET Core MVC (.NET 10), Razor Views / Partials / View Components / Tag Helpers, Tailwind CSS v4 (`tailwindcss@4.3.5` + `@tailwindcss/cli@4.3.5`, MIT)
 
 ---
@@ -26,7 +26,7 @@
 
 ## 3. Scope of Phase 3 — Milestone 1 (PILOT PAGE ONLY)
 Per CodeVerse Pilot Page Protocol and explicit owner direction:
-1. **Scaffold clean solution structure** at `C:\Users\hashiem\Desktop\TaskManagementSystem`:
+1. **Scaffold clean solution structure** at `<repo-root>`:
    - `TaskManagementSystem.sln`
    - `src/TaskManagementSystem.Web/` (ASP.NET Core MVC .NET 10 web project — ready for Phase 4 Clean Architecture projects `Domain`, `Application`, `Infrastructure` to be added cleanly).
 2. **Design Tokens & Tailwind CSS v4 Pipeline:**
@@ -50,7 +50,7 @@ Per CodeVerse Pilot Page Protocol and explicit owner direction:
 - **Phase 4 / Phase 7 (QA Lead):** Write `WebApplicationFactory` integration tests covering unauthorized (HTTP 403) attempts for: viewing another user's task, editing, deletion, status updates, reassignment, and Admin User Management access.
 
 ## 5. Constraints
-- Keep `C:\Users\hashiem\Desktop\CodeVerse\.agents\` untouched.
+- Keep `<workspace-agents-dir>/` untouched.
 - Do NOT perform further capability upgrades or redesign `docs/03-design/previews/`.
 - Do NOT install any unapproved NuGet or npm packages (Rule 11).
 - English LTR only; NO Kanban board.

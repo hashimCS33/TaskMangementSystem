@@ -3,7 +3,7 @@
 - **Audit Date:** 2026-12-04
 - **Auditor:** CodeVerse Security Lead (`security-lead`)
 - **Audit Mode:** Read-Only Independent Audit (No source code modified, no packages installed)
-- **Target Codebase:** `C:\Users\hashiem\Desktop\TaskManagementSystem` (`Domain`, `Application`, `Infrastructure`, `Web`)
+- **Target Codebase:** `<repo-root>` (`Domain`, `Application`, `Infrastructure`, `Web`)
 - **Live Target:** `https://localhost:7290` / `http://localhost:5038`
 - **Framework / Stack:** ASP.NET Core MVC (.NET 10), Entity Framework Core, ASP.NET Core Identity, SQL Server, Tailwind CSS v4
 

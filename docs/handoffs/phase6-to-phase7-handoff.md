@@ -6,8 +6,8 @@
 - **Approved Gate:** Gate 6 — Approved by Owner for Pilot v1 with documented limitations on `2026-12-04`.
 
 ## Inputs Provided
-- Application source: `C:\Users\hashiem\Desktop\TaskManagementSystem\src\` (4 EF Core migrations: `InitialCreate`, `AddTaskCodeSequence`, `SyncTaskCodeSequence`, `AddTaskPerformanceIndexes`)
-- Automated tests: `C:\Users\hashiem\Desktop\TaskManagementSystem\tests\` (`38/38` passing: 18 Unit + 20 Integration)
+- Application source: `src/` (4 EF Core migrations: `InitialCreate`, `AddTaskCodeSequence`, `SyncTaskCodeSequence`, `AddTaskPerformanceIndexes`)
+- Automated tests: `tests/` (`38/38` passing: 18 Unit + 20 Integration)
 - Prior phase reports:
   - Phase 1 requirements: `docs/01-requirements/`
   - Phase 5 security report: `docs/06-security/security-audit-report.md`

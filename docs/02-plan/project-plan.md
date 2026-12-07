@@ -1,7 +1,7 @@
 # Project Plan — Task Management System (Pilot v1)
 
 > **Status**: Finalized for **Gate 1** Approval  
-> **Project Directory**: `C:\Users\hashiem\Desktop\TaskManagementSystem`  
+> **Project Directory**: `<repo-root>`  
 > **Target Stack**: ASP.NET Core MVC (.NET 10), ASP.NET Core Identity, EF Core, SQL Server, Clean Architecture + Vertical Slice Architecture + CQRS.
 
 ---
@@ -18,7 +18,7 @@
 ### Sprint 2 — Backend Architecture, Auth, RBAC & Task Slices (Phase 4)
 | Milestone | Team | Tasks | Definition of Done |
 |---|---|---|---|
-| M2.1: Solution & Library Setup | Backend Team | Clean Architecture solution at `C:\Users\hashiem\Desktop\TaskManagementSystem` (`Domain`, `Application`, `Infrastructure`, `Web`, `Tests`), library proposal & ADR, EF Core + SQL Server `DbContext` + Identity setup + Admin seeder | Owner approves plan & libraries at **GATE 4** |
+| M2.1: Solution & Library Setup | Backend Team | Clean Architecture solution at `<repo-root>` (`Domain`, `Application`, `Infrastructure`, `Web`, `Tests`), library proposal & ADR, EF Core + SQL Server `DbContext` + Identity setup + Admin seeder | Owner approves plan & libraries at **GATE 4** |
 | M2.2: Auth & Admin User Management Slices | Backend Team | Self-Registration (`User` role, immediate sign-in), Login (block deactivated), Logout, Admin User List, Change Role, Deactivate/Reactivate (with privilege-escalation & last-active-admin guards) | Unit tests for handlers/validators pass |
 | M2.3: Task CRUD & Dashboard Slices | Backend Team | Vertical slices (3 files each: Command/Query + Handler + Validator) for Create (optional deadline, reject past dates), Update, Delete, GetById, Dashboard KPIs + Search/Filter Table (scoped by `User` ownership/assignment or `Admin`) | Build passes, all unit + integration tests pass |
 
